@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B5E20" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>शेती मास्टर — पीक व शेती व्यवस्थापन</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #1B5E20;
+      --primary-light: #2E7D32;
+      --primary-soft: #E8F5E9;
+      --accent: #E65100;
+      --accent-soft: #FFF3E0;
+      --danger: #C62828;
+      --danger-soft: #FFEBEE;
+      --info: #0277BD;
+      --info-soft: #E1F5FE;
+      --bg: #F3F6F4;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
+      --nav-w: 240px;
+      --header-h: 60px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      padding-bottom: 76px;
+    }
+
+    @media (min-width: 900px) {
+      body { padding-bottom: 24px; padding-left: var(--nav-w); }
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand svg { width: 28px; height: 28px; flex-shrink: 0; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-light { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .pill-green { background: var(--primary-soft); color: var(--primary); border: 1px solid #A5D6A7; }
+    .pill-orange { background: var(--accent-soft); color: var(--accent); border: 1px solid #FFCC80; }
+    .pill-red { background: var(--danger-soft); color: var(--danger); border: 1px solid #EF9A9A; }
+    .pill-blue { background: var(--info-soft); color: var(--info); border: 1px solid #81D4FA; }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+      font-family: inherit;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Navigation */
+    .sidebar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #fff;
+      border-top: 2px solid var(--primary);
+      display: flex;
+      overflow-x: auto;
+      padding: 4px 2px env(safe-area-inset-bottom, 4px);
+      gap: 2px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    }
+
+    .nav-item {
+      flex: 1 0 auto;
+      min-width: 64px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        top: 0;
+        bottom: 0;
+        right: auto;
+        width: var(--nav-w);
+        flex-direction: column;
+        border-top: none;
+        border-right: 1px solid var(--border);
+        padding: 14px 10px;
+        gap: 6px;
+        overflow-y: auto;
+      }
+      .sidebar-brand {
+        display: flex !important;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px 14px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 1.15rem;
+      }
+      .nav-item {
+        flex: 0 0 auto;
+        flex-direction: row;
+        justify-content: flex-start;
+        min-height: 46px;
+        font-size: 0.92rem;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      .topbar .brand { visibility: hidden; }
+    }
+    .sidebar-brand { display: none; }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+    .grid-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card {
+      border-left: 5px solid var(--primary);
+      padding: 12px;
+    }
+    .kpi-card.orange { border-left-color: var(--accent); }
+    .kpi-card.red { border-left-color: var(--danger); }
+    .kpi-card.blue { border-left-color: var(--info); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 1.22rem; font-weight: 800; color: var(--text); margin-top: 3px; word-break: break-word; }
+
+    .alert-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-left: 5px solid;
+    }
+    .alert-orange { background: var(--accent-soft); border-color: var(--accent); color: #7C2D12; }
+    .alert-red { background: var(--danger-soft); border-color: var(--danger); color: #7F1D1D; }
+    .alert-green { background: var(--primary-soft); border-color: var(--primary); color: #14532D; }
+    .alert-blue { background: var(--info-soft); border-color: var(--info); color: #0C4A6E; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 0.8rem; border-radius: 7px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-wa { background: #128C7E; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border-color: #9CA3AF; }
+    .btn-outline-green { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Sub-tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1F2937;
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1.5px solid #9CA3AF;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.16);
+    }
+
+    .input-voice-wrap { display: flex; gap: 6px; align-items: stretch; }
+    .input-voice-wrap input, .input-voice-wrap textarea { flex: 1; }
+    .mic-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .checkbox-row input { width: 20px; height: 20px; min-height: 20px; margin: 0; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      border-bottom: 1px solid #E5E7EB;
+      padding: 8px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #ECFDF5; color: var(--primary); font-weight: 800; white-space: nowrap; }
+
+    /* Task Cards */
+    .task-card {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    .task-card.overdue { border-left-color: var(--danger); background: #FFF8F8; }
+    .task-card.today { border-left-color: var(--accent); background: #FFFCF6; }
+    .task-card.done { border-left-color: #6B7280; background: #F9FAFB; opacity: 0.9; }
+    .task-title { font-size: 1rem; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .task-meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+      padding: 16px;
+      position: relative;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.12rem; color: var(--primary); }
+    .modal-close {
+      background: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Photos */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+    .photo-card .pinfo { padding: 6px; font-size: 0.75rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 14px;
+      z-index: 200;
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+      display: none;
+      max-width: 90vw;
+    }
+    .toast.show { display: block; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .hidden { display: none !important; }
+    .mt-1 { margin-top: 8px; }
+    .mt-2 { margin-top: 14px; }
+    .mb-1 { margin-bottom: 8px; }
+    .text-right { text-align: right; }
+    .text-green { color: var(--primary); font-weight: 800; }
+    .text-red { color: var(--danger); font-weight: 800; }
+    .text-orange { color: var(--accent); font-weight: 800; }
+    .small { font-size: 0.8rem; color: var(--muted); }
+    .chart-box { width: 100%; overflow-x: auto; }
+
+    /* Print A4 Report */
+    #printReport { display: none; }
+    @media print {
+      body { padding: 0 !important; background: #fff !important; color: #000 !important; }
+      .topbar, .sidebar, .container, .modal-backdrop, .toast { display: none !important; }
+      #printReport { display: block !important; padding: 12px; font-size: 12px; }
+      #printReport h1, #printReport h2, #printReport h3 { color: #1B5E20; margin: 6px 0; }
+      #printReport table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+      #printReport th, #printReport td { border: 1px solid #999; padding: 5px; }
+      #printReport th { background: #E8F5E9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Left Sidebar / Mobile Bottom Navigation -->
+  <nav class="sidebar" id="mainNav" aria-label="मुख्य मेनू">
+    <div class="sidebar-brand">
+      <svg viewBox="0 0 64 64" width="32" height="32"><rect width="64" height="64" rx="14" fill="#1B5E20"/><circle cx="48" cy="17" r="6" fill="#FFB300"/><path d="M12 46 Q32 38 52 46 L52 53 Q32 48 12 53 Z" fill="#6D4C41"/><path d="M32 44 L32 26" stroke="#E8F5E9" stroke-width="3.5" stroke-linecap="round"/><path d="M32 36 Q21 35 18 25 Q28 22 32 31 Z" fill="#81C784"/><path d="M32 31 Q43 30 46 20 Q36 17 32 26 Z" fill="#C8E6C9"/></svg>
+      <span>शेती मास्टर</span>
+    </div>
+    <button class="nav-item active" data-view="dashboard" onclick="goView('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M9 21V12h6v9"/></svg>
+      <span>डॅशबोर्ड</span>
+    </button>
+    <button class="nav-item admin-only" data-view="plots" onclick="goView('plots')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>प्लॉट व पिके</span>
+    </button>
+    <button class="nav-item" data-view="tasks" onclick="goView('tasks')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+      <span>वेळापत्रक</span>
+    </button>
+    <button class="nav-item" data-view="calc" onclick="goView('calc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+      <span>डोस कॅल्क</span>
+    </button>
+    <button class="nav-item" data-view="expenses" onclick="goView('expenses')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <span id="navExpLabel">खर्च व मजूर</span>
+    </button>
+    <button class="nav-item admin-only" data-view="harvest" onclick="goView('harvest')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>
+      <span>काढणी/मार्केट</span>
+    </button>
+    <button class="nav-item admin-only" data-view="inventory" onclick="goView('inventory')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      <span>गोदाम</span>
+    </button>
+    <button class="nav-item admin-only" data-view="reports" onclick="goView('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      <span>अहवाल/WA</span>
+    </button>
+  </nav>
+
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2E7D32"/><circle cx="48" cy="17" r="6" fill="#FFB300"/><path d="M12 46 Q32 38 52 46 L52 53 Q32 48 12 53 Z" fill="#6D4C41"/><path d="M32 44 L32 26" stroke="#E8F5E9" stroke-width="3.5" stroke-linecap="round"/><path d="M32 36 Q21 35 18 25 Q28 22 32 31 Z" fill="#81C784"/><path d="M32 31 Q43 30 46 20 Q36 17 32 26 Z" fill="#C8E6C9"/></svg>
+      <span id="headerTitle">शेती मास्टर</span>
+    </div>
+    <div class="top-actions">
+      <span class="pill pill-light" id="syncBadge">ऑफलाइन जतन</span>
+      <button class="icon-btn" id="roleSwitchBtn" onclick="openRoleModal()">मालक (Admin)</button>
+    </div>
+  </header>
+
+  <main class="container" id="appMain">
+    <div class="empty-state">डेटा लोड होत आहे...</div>
+  </main>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modalTitle">फॉर्म</h3>
+        <button class="modal-close" onclick="closeModal()" aria-label="बंद करा">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxBackdrop" onclick="closeLightbox()">
+    <div class="modal" style="max-width:92vw; text-align:center;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="lightboxCaption">फोटो</h3>
+        <button class="modal-close" onclick="closeLightbox()">&times;</button>
+      </div>
+      <img id="lightboxImg" src="" alt="फोटो" style="max-width:100%; max-height:76vh; border-radius:8px;" />
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <!-- Dedicated Printable A4 Report -->
+  <div id="printReport"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DB_NAME = 'ShetiMasterDB';
+  const DB_VERSION = 1;
+  const STORES = [
+    'plots', 'crop_templates', 'crop_cycles', 'activities',
+    'expenses', 'labor_logs', 'harvest_sales', 'inventory',
+    'inventory_txns', 'photos', 'settings'
+  ];
+
+  const TASK_TYPES = ['जमीन तयारी', 'बेसल डोस', 'लागवड', 'फवारणी', 'खत-ड्रीप', 'पाणी', 'काढणी', 'इतर'];
+  const EXP_CATS = [
+    'जमीन तयारी/ट्रॅक्टर', 'डिझेल/इंधन', 'बियाणे/रोपे', 'खते',
+    'कीडनाशके/फवारणी', 'मल्चिंग/ड्रीप/साहित्य', 'वीज/दुरुस्ती',
+    'मजूर', 'वाहतूक/क्रेट/पॅकिंग', 'हमाली/तोलाई/आडत', 'किरकोळ/इतर'
+  ];
+  const INV_CATS = ['खत', 'कीडनाशक', 'बुरशीनाशक', 'विद्राव्य खत', 'टॉनिक', 'बियाणे', 'इतर'];
+  const INV_UNITS = ['लिटर', 'मिली', 'किलो', 'ग्रॅम', 'पिशवी', 'नग'];
+  const SOIL_TYPES = ['काळी', 'मुरमाड', 'मध्यम', 'हलकी'];
+  const WATER_SOURCES = ['बोअरवेल', 'विहीर', 'कॅनॉल', 'ठिबक'];
+
+  let db = null;
+  let state = {
+    view: 'dashboard',
+    role: localStorage.getItem('sm_role') || 'admin',
+    dashTab: 'today',
+    plotsTab: 'cycles',
+    expTab: 'expenses',
+    harvestTab: 'sales',
+    reportsTab: 'wa',
+    syncStatus: localStorage.getItem('sm_sync_status') || 'offline',
+    filters: {
+      taskPlot: '', taskCycle: '', taskType: '', taskStatus: 'pending',
+      expCycle: '', expCat: '', expCreditOnly: false, expFrom: '', expTo: '',
+      invLowOnly: false, photoTag: '', tplId: '', harvestCycle: ''
+    },
+    data: {
+      plots: [], crop_templates: [], crop_cycles: [], activities: [],
+      expenses: [], labor_logs: [], harvest_sales: [], inventory: [],
+      inventory_txns: [], photos: [],
+      settings: {
+        id: 'main', farmName: 'माझी शेती', ownerName: '',
+        adminPin: '1234', staffPin: '0000',
+        mukadamPhone: '', dealerPhone: '', traderPhone: '', webhookUrl: ''
+      }
+    }
+  };
+
+  /* ---------------- UTILITIES ---------------- */
+  const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const todayIso = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const addDays = (iso, days) => {
+    if (!iso) return todayIso();
+    const parts = iso.split('-').map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    d.setDate(d.getDate() + Math.round(num(days)));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const diffDays = (a, b) => {
+    if (!a || !b) return 0;
+    const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+    const da = new Date(pa[0], pa[1] - 1, pa[2]);
+    const dbDate = new Date(pb[0], pb[1] - 1, pb[2]);
+    return Math.round((da - dbDate) / 86400000);
+  };
+  const fmtDate = (iso) => {
+    if (!iso || !iso.includes('-')) return iso || '-';
+    const [y, m, d] = iso.split('-');
+    return `${d}-${m}-${y}`;
+  };
+  const fmtINR = (v) => '₹' + Math.round(num(v)).toLocaleString('en-IN');
+  const fmtDec = (v) => (Math.round(num(v) * 100) / 100).toLocaleString('en-IN');
+  const isAdmin = () => state.role === 'admin';
+
+  function toast(msg, ms = 2600) {
+    const el = document.getElementById('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function markPendingSync() {
+    if (state.data.settings && state.data.settings.webhookUrl) {
+      state.syncStatus = 'pending';
+      localStorage.setItem('sm_sync_status', 'pending');
+    } else {
+      state.syncStatus = 'offline';
+      localStorage.setItem('sm_sync_status', 'offline');
+    }
+    updateTopbar();
+  }
+
+  /* ---------------- INDEXED DB ---------------- */
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (ev) => {
+        const database = ev.target.result;
+        STORES.forEach(st => {
+          if (!database.objectStoreNames.contains(st)) {
+            database.createObjectStore(st, { keyPath: 'id' });
+          }
+        });
+      };
+      req.onsuccess = (ev) => { db = ev.target.result; resolve(db); };
+      req.onerror = (ev) => reject(ev.target.error);
+    });
+  }
+
+  const dbTx = (store, mode = 'readonly') => db.transaction(store, mode).objectStore(store);
+  const dbGetAll = (store) => new Promise((res, rej) => {
+    const r = dbTx(store).getAll();
+    r.onsuccess = () => res(r.result || []);
+    r.onerror = () => rej(r.error);
+  });
+  const dbPut = (store, obj) => new Promise((res, rej) => {
+    const r = dbTx(store, 'readwrite').put(obj);
+    r.onsuccess = () => { markPendingSync(); res(obj); };
+    r.onerror = () => rej(r.error);
+  });
+  const dbDelete = (store, id) => new Promise((res, rej) => {
+    const r = dbTx(store, 'readwrite').delete(id);
+    r.onsuccess = () => { markPendingSync(); res(); };
+    r.onerror = () => rej(r.error);
+  });
+  const dbClear = (store) => new Promise((res, rej) => {
+    const r = dbTx(store, 'readwrite').clear();
+    r.onsuccess = () => res();
+    r.onerror = () => rej(r.error);
+  });
+
+  async function refreshState() {
+    for (const st of STORES) {
+      if (st === 'settings') {
+        const rows = await dbGetAll('settings');
+        const main = rows.find(r => r.id === 'main');
+        if (main) state.data.settings = Object.assign({}, state.data.settings, main);
+      } else {
+        state.data[st] = await dbGetAll(st);
+      }
+    }
+    if (!state.data.crop_templates.length) {
+      const seeds = getSeedTemplates();
+      for (const t of seeds) { await dbPut('crop_templates', t); }
+      state.data.crop_templates = seeds;
+    }
+    updateTopbar();
+  }
+
+  /* ---------------- DEFAULT SEED TEMPLATES ---------------- */
+  function getSeedTemplates() {
+    return [
+      {
+        id: 'tpl-chili',
+        name: 'मिरची (नमुना वेळापत्रक)',
+        category: 'भाजीपाला',
+        notes: 'नमुना वेळापत्रक — स्थानिक हवामान व कृषी तज्ज्ञांच्या सल्ल्याने आपल्या गरजेनुसार बदला.',
+        steps: [
+          { id: 'cs1', dayOffset: -7, type: 'जमीन तयारी', title: 'खोल नांगरणी, रोटर व सेंद्रिय खत', productName: 'शेणखत / गांडूळ खत', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'बेड तयार करा व पाणी निचरा राखा' },
+          { id: 'cs2', dayOffset: -2, type: 'बेसल डोस', title: 'बेसल खत, मल्चिंग व ड्रीप अंथरणे', productName: '10:26:26 + निंबोळी पेंड', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'लागवडीपूर्वी बेड ओला करा' },
+          { id: 'cs3', dayOffset: 0, type: 'लागवड', title: 'मिरची रोप पुनर्लागवड', productName: 'सशक्त रोपे (१५-२० दिवसांची)', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'संध्याकाळी लागवड करणे चांगले' },
+          { id: 'cs4', dayOffset: 4, type: 'खत-ड्रीप', title: 'ह्युमिक व बुरशीनाशक आळवणी (Drenching)', productName: 'Humic Acid + बुरशीनाशक', dosePerPump: '30 ml + 20 g', pumpSize: 15, phiDays: 0, notes: 'मुळे मजबुतीसाठी प्रत्येक रोपाजवळ' },
+          { id: 'cs5', dayOffset: 12, type: 'फवारणी', title: 'वाढ व रसशोषक कीड प्रतिबंधक फवारणी', productName: 'निंबोळी अर्क / कीटकनाशक', dosePerPump: '30 ml', pumpSize: 15, phiDays: 5, notes: 'पानांखाली व्यवस्थित फवारा' },
+          { id: 'cs6', dayOffset: 18, type: 'खत-ड्रीप', title: 'विद्राव्य खत 19:19:19 ड्रीपद्वारे', productName: '19:19:19 (NPK)', dosePerPump: 'एकरी ३-४ किग्रॅ', pumpSize: 15, phiDays: 0, notes: 'शाखीय वाढीसाठी' },
+          { id: 'cs7', dayOffset: 28, type: 'फवारणी', title: 'चुरडा-मुरडा व थ्रिप्स नियंत्रण फवारणी', productName: 'थ्रिप्सनाशक + सूक्ष्म अन्नद्रव्य', dosePerPump: '15 ml', pumpSize: 15, phiDays: 7, notes: 'सकाळी किंवा संध्याकाळी फवारा' },
+          { id: 'cs8', dayOffset: 40, type: 'खत-ड्रीप', title: 'फुलधारणा खत 12:61:00 किंवा 00:52:34', productName: '00:52:34 + बोरॉन', dosePerPump: 'एकरी ३ किग्रॅ', pumpSize: 15, phiDays: 0, notes: 'फुलांची गळ कमी करण्यासाठी' },
+          { id: 'cs9', dayOffset: 55, type: 'फवारणी', title: 'फळधारणा व बुरशी प्रतिबंधक फवारणी', productName: 'बुरशीनाशक (PHI तपासा)', dosePerPump: '25 g', pumpSize: 15, phiDays: 7, notes: 'काढणीपूर्वी प्रतीक्षा काळ पाळा' },
+          { id: 'cs10', dayOffset: 70, type: 'काढणी', title: 'पहिला तोडा, ग्रेडिंग व मार्केट पाठवणे', productName: 'कॅरेट / पोती पॅकिंग', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'PHI संपल्याची खात्री करूनच तोडा करा' },
+          { id: 'cs11', dayOffset: 85, type: 'काढणी', title: 'दुसरा तोडा व पाणी-खत नियोजन', productName: '13:00:45 ड्रीप', dosePerPump: 'एकरी ३ किग्रॅ', pumpSize: 15, phiDays: 0, notes: 'मिरचीची चमक व वजन टिकवा' },
+          { id: 'cs12', dayOffset: 105, type: 'काढणी', title: 'पुढील तोडा व व्यापारी पेमेंट आढावा', productName: 'हिशोब नोंद', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'अडत्याकडील बाकी रक्कम तपासा' }
+        ]
+      },
+      {
+        id: 'tpl-tomato',
+        name: 'टोमॅटो (नमुना वेळापत्रक)',
+        category: 'भाजीपाला',
+        notes: 'नमुना वेळापत्रक — आपल्या गरजेनुसार व कृषी सल्ल्यानुसार बदल करा.',
+        steps: [
+          { id: 'ts1', dayOffset: -7, type: 'जमीन तयारी', title: 'नांगरणी, बेड व शेणखत', productName: 'कुजलेले शेणखत', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'चांगली निचऱ्याची जमीन' },
+          { id: 'ts2', dayOffset: -1, type: 'बेसल डोस', title: 'बेसल खत व ड्रीप तपासणी', productName: 'SSP / 10:26:26 + कॅल्शियम', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'बेड ओले करा' },
+          { id: 'ts3', dayOffset: 0, type: 'लागवड', title: 'टोमॅटो रोप लागवड', productName: 'हायब्रिड रोपे', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'अंतर तपासा' },
+          { id: 'ts4', dayOffset: 5, type: 'खत-ड्रीप', title: 'ह्युमिक व मूळ विकास आळवणी', productName: 'ह्युमिक ॲसिड', dosePerPump: '30 ml', pumpSize: 15, phiDays: 0, notes: 'मर रोग टाळण्यासाठी' },
+          { id: 'ts5', dayOffset: 15, type: 'फवारणी', title: 'करपा व रसशोषक कीड फवारणी', productName: 'सुरक्षित बुरशीनाशक', dosePerPump: '25 g', pumpSize: 15, phiDays: 5, notes: 'संध्याकाळी फवारणी करा' },
+          { id: 'ts6', dayOffset: 25, type: 'इतर', title: 'तण काढणी व बांबू-सुतळी बांधणी', productName: 'बांबू व सुतळी', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'झाडे आडवी पडू नयेत म्हणून' },
+          { id: 'ts7', dayOffset: 35, type: 'खत-ड्रीप', title: '00:52:34 व कॅल्शियम-बोरॉन ड्रीप', productName: 'कॅल्शियम नायट्रेट', dosePerPump: 'एकरी ४ किग्रॅ', pumpSize: 15, phiDays: 0, notes: 'फळ क्रॅकिंग व कुज रोखा' },
+          { id: 'ts8', dayOffset: 50, type: 'फवारणी', title: 'फळपोखर अळी व करपा निरीक्षण फवारणी', productName: 'कीटकनाशक / ट्रायकोडर्मा', dosePerPump: '20 ml', pumpSize: 15, phiDays: 7, notes: 'PHI प्रतीक्षा काळ नोंदवा' },
+          { id: 'ts9', dayOffset: 68, type: 'काढणी', title: 'पहिला तोडा व कॅरेट पॅकिंग', productName: '२५ किग्रॅ कॅरेट', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'ग्रेड १ व ग्रेड २ वेगळे करा' },
+          { id: 'ts10', dayOffset: 90, type: 'काढणी', title: 'नियमित तोडा व बाजार दर नोंद', productName: 'वजन पावती जतन करा', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'दर आठवड्याला पेमेंट तपासा' }
+        ]
+      },
+      {
+        id: 'tpl-marigold',
+        name: 'झेंडू (नमुना वेळापत्रक)',
+        category: 'फुलपीक',
+        notes: 'नमुना वेळापत्रक — सण/उत्सवाच्या बाजारभावाचे गणित धरून लागवड तारीख ठरवा.',
+        steps: [
+          { id: 'ms1', dayOffset: -5, type: 'जमीन तयारी', title: 'जमीन तयारी व सऱ्या-वरंबे', productName: 'शेणखत', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'तणमुक्त जमीन' },
+          { id: 'ms2', dayOffset: 0, type: 'लागवड', title: 'झेंडू रोप लागवड', productName: 'आफ्रिकन / फ्रेंच झेंडू रोपे', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'लागवडीनंतर लगेच पाणी द्या' },
+          { id: 'ms3', dayOffset: 7, type: 'पाणी', title: 'हलके पाणी व खांड भरणे', productName: 'बोअरवेल / ड्रीप', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'जळालेली रोपे बदला' },
+          { id: 'ms4', dayOffset: 15, type: 'फवारणी', title: 'कोळी व रसशोषक कीड फवारणी', productName: 'निंबोळी अर्क / कीटकनाशक', dosePerPump: '25 ml', pumpSize: 15, phiDays: 5, notes: 'फुले खराब होऊ नयेत' },
+          { id: 'ms5', dayOffset: 25, type: 'इतर', title: 'शेंडे खुडणे (Pinching)', productName: 'मजुरी काम', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'अधिक फांद्या व फुलांसाठी' },
+          { id: 'ms6', dayOffset: 35, type: 'खत-ड्रीप', title: 'विद्राव्य खत 12:61:00 किंवा 19:19:19', productName: 'विद्राव्य खत', dosePerPump: 'एकरी ३ किग्रॅ', pumpSize: 15, phiDays: 0, notes: 'फुलांचा आकार वाढण्यासाठी' },
+          { id: 'ms7', dayOffset: 50, type: 'काढणी', title: 'फुलांची पहिली तोडणी (सकाळी)', productName: 'गोणी / बांबू टोपली', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'ताजी फुले मार्केटमध्ये लवकर पोहोचवा' },
+          { id: 'ms8', dayOffset: 65, type: 'काढणी', title: 'दुसरी तोडणी व सण मार्केट विक्री', productName: 'हिशोब व वाहतूक', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: 'वजन पावतीचा फोटो घ्या' }
+        ]
+      }
+    ];
+  }
+
+  /* ---------------- DEMO DATA ---------------- */
+  async function loadDemoData() {
+    const p1 = { id: 'plot-demo-1', name: 'पूर्व प्लॉट क्र. १', areaValue: 1.5, areaUnit: 'एकर', soilType: 'काळी', waterSource: 'बोअरवेल', notes: 'मल्चिंग व ठिबक संच उपलब्ध' };
+    const p2 = { id: 'plot-demo-2', name: 'पश्चिम प्लॉट क्र. २', areaValue: 20, areaUnit: 'गुंठे', soilType: 'मुरमाड', waterSource: 'विहीर', notes: 'फुलपिकासाठी योग्य निचरा' };
+    await dbPut('plots', p1);
+    await dbPut('plots', p2);
+
+    const startChili = addDays(todayIso(), -28);
+    const startMari = addDays(todayIso(), -15);
+    const c1 = { id: 'cyc-demo-1', plotId: p1.id, templateId: 'tpl-chili', cropName: 'मिरची', category: 'भाजीपाला', plantingDate: startChili, plantCount: 9500, status: 'active' };
+    const c2 = { id: 'cyc-demo-2', plotId: p2.id, templateId: 'tpl-marigold', cropName: 'झेंडू', category: 'फुलपीक', plantingDate: startMari, plantCount: 4200, status: 'active' };
+    await dbPut('crop_cycles', c1);
+    await dbPut('crop_cycles', c2);
+
+    // Inventory items (2 intentionally low stock)
+    const inv1 = { id: 'inv-1', name: 'विद्राव्य खत 19:19:19', category: 'विद्राव्य खत', unit: 'किलो', stock: 12, minStock: 5, unitRate: 140, supplier: 'आदर्श कृषी सेवा' };
+    const inv2 = { id: 'inv-2', name: 'थ्रिप्सनाशक (नमुना)', category: 'कीडनाशक', unit: 'मिली', stock: 150, minStock: 250, unitRate: 1.8, supplier: 'आदर्श कृषी सेवा' };
+    const inv3 = { id: 'inv-3', name: 'बुरशीनाशक पावडर', category: 'बुरशीनाशक', unit: 'ग्रॅम', stock: 200, minStock: 300, unitRate: 0.9, supplier: 'आदर्श कृषी सेवा' };
+    const inv4 = { id: 'inv-4', name: 'ह्युमिक ॲसिड', category: 'टॉनिक', unit: 'लिटर', stock: 3, minStock: 1, unitRate: 420, supplier: 'आदर्श कृषी सेवा' };
+    for (const it of [inv1, inv2, inv3, inv4]) await dbPut('inventory', it);
+
+    // Activities from template with realistic statuses (completed, overdue, today, upcoming)
+    const tplChili = state.data.crop_templates.find(t => t.id === 'tpl-chili') || getSeedTemplates()[0];
+    for (const st of tplChili.steps) {
+      const planned = addDays(startChili, st.dayOffset);
+      let status = 'pending', actualDate = '', invItemId = '', invQtyUsed = 0, invTxnId = '', motorStart = '', motorHrs = '', elecShift = '';
+      if (st.dayOffset <= 12) {
+        status = 'done';
+        actualDate = planned;
+      } else if (st.dayOffset === 18) {
+        status = 'pending'; // Overdue (10 days ago)
+      } else if (st.dayOffset === 28) {
+        // Force Today's spray task
+        status = 'pending';
+      }
+      const actDate = st.dayOffset === 28 ? todayIso() : planned;
+      await dbPut('activities', {
+        id: uid(), cycleId: c1.id, plotId: p1.id, type: st.type, title: st.title,
+        productName: st.productName, dosePerPump: st.dosePerPump, pumpSize: st.pumpSize || 15,
+        phiDays: st.phiDays || 0, plannedDate: actDate, status, actualDate,
+        delayReason: '', invItemId, invQtyUsed, invTxnId, motorStart, motorHrs, elecShift, notes: st.notes
+      });
+    }
+    // Add a completed spray 2 days ago with PHI 7 days so alert banner triggers!
+    await dbPut('activities', {
+      id: uid(), cycleId: c1.id, plotId: p1.id, type: 'फवारणी', title: 'संरक्षणात्मक बुरशीनाशक फवारणी',
+      productName: 'बुरशीनाशक पावडर', dosePerPump: '25 g', pumpSize: 15, phiDays: 7,
+      plannedDate: addDays(todayIso(), -2), status: 'done', actualDate: addDays(todayIso(), -2),
+      delayReason: '', invItemId: '', invQtyUsed: 0, invTxnId: '', motorStart: '', motorHrs: '', elecShift: '', notes: 'PHI प्रतीक्षा काळ सुरू'
+    });
+    // Today irrigation task
+    await dbPut('activities', {
+      id: uid(), cycleId: c2.id, plotId: p2.id, type: 'पाणी', title: 'झेंडू प्लॉट ड्रीप पाणी पाळी',
+      productName: 'विहीर मोटर', dosePerPump: '', pumpSize: 15, phiDays: 0,
+      plannedDate: todayIso(), status: 'pending', actualDate: '', delayReason: '',
+      invItemId: '', invQtyUsed: 0, invTxnId: '', motorStart: '06:30', motorHrs: '2.5', elecShift: 'दिवसाची', notes: 'सकाळी लवकर पाणी द्या'
+    });
+    // Upcoming task in 2 days
+    await dbPut('activities', {
+      id: uid(), cycleId: c2.id, plotId: p2.id, type: 'फवारणी', title: 'कोळी नियंत्रण फवारणी (झेंडू)',
+      productName: 'निंबोळी अर्क', dosePerPump: '30 ml', pumpSize: 15, phiDays: 3,
+      plannedDate: addDays(todayIso(), 2), status: 'pending', actualDate: '', delayReason: '',
+      invItemId: '', invQtyUsed: 0, invTxnId: '', motorStart: '', motorHrs: '', elecShift: '', notes: ''
+    });
+
+    // Sample expenses
+    const exps = [
+      { id: uid(), date: addDays(startChili, -7), cycleId: c1.id, category: 'जमीन तयारी/ट्रॅक्टर', desc: 'नांगरणी व रोटर भाडे', supplier: 'शेतकरी ट्रॅक्टर सेवा', amount: 4500, mode: 'रोख', status: 'दिले', photoId: '' },
+      { id: uid(), date: startChili, cycleId: c1.id, category: 'बियाणे/रोपे', desc: 'मिरची हायब्रिड रोपे (९५०० नग)', supplier: 'नर्सरी हायटेक', amount: 11400, mode: 'ऑनलाईन', status: 'दिले', photoId: '' },
+      { id: uid(), date: addDays(startChili, -2), cycleId: c1.id, category: 'मल्चिंग/ड्रीप/साहित्य', desc: 'मल्चिंग पेपर बंडल', supplier: 'आदर्श कृषी सेवा', amount: 6800, mode: 'उधार', status: 'बाकी', photoId: '' },
+      { id: uid(), date: addDays(startChili, 10), cycleId: c1.id, category: 'खते', desc: 'विद्राव्य व बेसल खते', supplier: 'आदर्श कृषी सेवा', amount: 4200, mode: 'रोख', status: 'दिले', photoId: '' },
+      { id: uid(), date: startMari, cycleId: c2.id, category: 'बियाणे/रोपे', desc: 'झेंडू रोपे (४२०० नग)', supplier: 'नर्सरी हायटेक', amount: 5200, mode: 'रोख', status: 'दिले', photoId: '' }
+    ];
+    for (const e of exps) await dbPut('expenses', e);
+
+    // Labor logs
+    const labs = [
+      { id: uid(), date: startChili, cycleId: c1.id, workDesc: 'मिरची लागवड मजुरी', maleCount: 3, maleRate: 400, femaleCount: 5, femaleRate: 250, advance: 500, paid: true },
+      { id: uid(), date: addDays(todayIso(), -3), cycleId: c2.id, workDesc: 'झेंडू खुरपणी व बांधणी', maleCount: 1, maleRate: 400, femaleCount: 4, femaleRate: 250, advance: 0, paid: false }
+    ];
+    for (const l of labs) await dbPut('labor_logs', l);
+
+    // Sample harvest sale (partial payment -> tests pending dues alert & ROI chart)
+    await dbPut('harvest_sales', {
+      id: uid(), cycleId: c1.id, date: addDays(todayIso(), -1), todaNo: '1 (चाचणी)', grade: '१ नंबर',
+      qty: 12, unit: 'कॅरेट', weightKg: 240, market: 'मुख्य कृषी उत्पन्न बाजार', vehicleNo: 'MH-25-AB-1234',
+      traderName: 'राजेश ट्रेडिंग कंपनी', traderPhone: '9800000000', rate: 680,
+      grossAmount: 8160, transport: 600, hamali: 120, tolai: 60, adat: 480, otherDed: 0,
+      netAmount: 6900, receivedAmount: 4000, pendingAmount: 2900, settlementDate: '', photoId: ''
+    });
+
+    await refreshState();
+    toast('नमुना डेटा यशस्वीरित्या लोड झाला!');
+    render();
+  }
+
+  /* ---------------- CALCULATIONS & REACTIVE HELPERS ---------------- */
+  function getPlot(id) { return state.data.plots.find(p => p.id === id); }
+  function getCycle(id) { return state.data.crop_cycles.find(c => c.id === id); }
+  function getTemplate(id) { return state.data.crop_templates.find(t => t.id === id); }
+  function getInvItem(id) { return state.data.inventory.find(i => i.id === id); }
+
+  function cycleLabel(cycleId) {
+    const c = getCycle(cycleId);
+    if (!c) return '-';
+    const p = getPlot(c.plotId);
+    return `${c.cropName} (${p ? p.name : 'प्लॉट'})`;
+  }
+
+  function laborTotals(l) {
+    const gross = num(l.maleCount) * num(l.maleRate) + num(l.femaleCount) * num(l.femaleRate);
+    return { gross, net: gross - num(l.advance) };
+  }
+
+  function getCycleStats(cycleId) {
+    const expSum = state.data.expenses
+      .filter(e => !cycleId || e.cycleId === cycleId)
+      .reduce((s, e) => s + num(e.amount), 0);
+    const labSum = state.data.labor_logs
+      .filter(l => !cycleId || l.cycleId === cycleId)
+      .reduce((s, l) => s + laborTotals(l).gross, 0);
+    const sales = state.data.harvest_sales.filter(h => !cycleId || h.cycleId === cycleId);
+    const totalKg = sales.reduce((s, h) => s + num(h.weightKg), 0);
+    const grossSales = sales.reduce((s, h) => s + num(h.grossAmount), 0);
+    const netSales = sales.reduce((s, h) => s + num(h.netAmount), 0);
+    const received = sales.reduce((s, h) => s + num(h.receivedAmount), 0);
+    const pendingDue = sales.reduce((s, h) => s + Math.max(0, num(h.netAmount) - num(h.receivedAmount)), 0);
+    const totalCost = expSum + labSum;
+    const costPerKg = totalKg > 0 ? totalCost / totalKg : 0;
+    const netProfit = netSales - totalCost;
+    return { expSum, labSum, totalCost, totalKg, grossSales, netSales, received, pendingDue, costPerKg, netProfit };
+  }
+
+  function getActivePhiAlerts(cycleId = null) {
+    const t = todayIso();
+    return state.data.activities
+      .filter(a => a.status === 'done' && num(a.phiDays) > 0 && a.actualDate && (!cycleId || a.cycleId === cycleId))
+      .map(a => {
+        const safeDate = addDays(a.actualDate, a.phiDays);
+        const daysLeft = diffDays(safeDate, t);
+        return { act: a, safeDate, daysLeft };
+      })
+      .filter(x => x.daysLeft > 0)
+      .sort((a, b) => b.daysLeft - a.daysLeft);
+  }
+
+  // Rollback inventory deduction previously created by a task
+  async function rollbackTaskInventory(act) {
+    if (!act || !act.invTxnId) return;
+    const txn = state.data.inventory_txns.find(x => x.id === act.invTxnId);
+    if (txn) {
+      const item = getInvItem(txn.itemId);
+      if (item) {
+        item.stock = Math.max(0, num(item.stock) + num(txn.qty));
+        await dbPut('inventory', item);
+      }
+      await dbDelete('inventory_txns', txn.id);
+    }
+    act.invTxnId = '';
+  }
+
+  // Apply stock deduction when a task is completed with inventory linkage
+  async function applyTaskInventory(act) {
+    if (act.status !== 'done' || !act.invItemId || num(act.invQtyUsed) <= 0) return;
+    const item = getInvItem(act.invItemId);
+    if (!item) return;
+    const qty = num(act.invQtyUsed);
+    const txn = {
+      id: uid(), itemId: item.id, date: act.actualDate || todayIso(),
+      type: 'out', qty, note: `कामकाज: ${act.title}`, refTaskId: act.id, linkedExpenseId: ''
+    };
+    item.stock = Math.max(0, num(item.stock) - qty);
+    await dbPut('inventory', item);
+    await dbPut('inventory_txns', txn);
+    act.invTxnId = txn.id;
+  }
+
+  /* ---------------- PHOTO COMPRESSION ---------------- */
+  function compressImage(file, maxWidth = 1000, quality = 0.65) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round(h * (maxWidth / w)); w = maxWidth; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function savePhotoFromInput(inputEl, tag, caption) {
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) return '';
+    try {
+      const dataUrl = await compressImage(inputEl.files[0], 1000, 0.65);
+      const photoObj = { id: uid(), date: todayIso(), tag, caption: caption || tag, dataUrl };
+      await dbPut('photos', photoObj);
+      return photoObj.id;
+    } catch (err) {
+      toast('फोटो कॉम्प्रेस करताना त्रुटी आली');
+      return '';
+    }
+  }
+
+  /* ---------------- VOICE INPUT (mr-IN) ---------------- */
+  window.startVoice = function(inputId) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('या ब्राउझरमध्ये मराठी व्हॉईस इनपुट उपलब्ध नाही'); return; }
+    const target = document.getElementById(inputId);
+    if (!target) return;
+    const rec = new SR();
+    rec.lang = 'mr-IN';
+    rec.interimResults = false;
+    toast('ऐकत आहे... मराठीत बोला');
+    rec.onresult = (ev) => {
+      const txt = ev.results[0][0].transcript;
+      target.value = target.value ? (target.value + ' ' + txt) : txt;
+      target.dispatchEvent(new Event('input'));
+    };
+    rec.onerror = () => toast('आवाज ओळखता आला नाही, पुन्हा प्रयत्न करा');
+    rec.start();
+  };
+
+  function voiceField(id, placeholder = '', value = '', isTextarea = false) {
+    const el = isTextarea
+      ? `<textarea id="${id}" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`
+      : `<input type="text" id="${id}" value="${esc(value)}" placeholder="${esc(placeholder)}" />`;
+    return `<div class="input-voice-wrap">${el}<button type="button" class="mic-btn" title="मराठीत बोला" onclick="startVoice('${id}')">🎤</button></div>`;
+  }
+
+  /* ---------------- TOPBAR & NAVIGATION ---------------- */
+  function updateTopbar() {
+    document.getElementById('headerTitle').textContent = state.data.settings.farmName || 'शेती मास्टर';
+    const sb = document.getElementById('syncBadge');
+    if (state.syncStatus === 'synced') { sb.textContent = 'सिंक झाले'; sb.className = 'pill pill-green'; }
+    else if (state.syncStatus === 'pending') { sb.textContent = 'सिंक प्रलंबित'; sb.className = 'pill pill-orange'; }
+    else { sb.textContent = 'ऑफलाइन जतन'; sb.className = 'pill pill-light'; }
+
+    const rb = document.getElementById('roleSwitchBtn');
+    rb.textContent = isAdmin() ? 'मालक (Admin)' : 'मुकादम (Staff)';
+    document.getElementById('navExpLabel').textContent = isAdmin() ? 'खर्च व मजूर' : 'मजूर हजेरी';
+
+    document.querySelectorAll('.admin-only').forEach(el => {
+      el.classList.toggle('hidden', !isAdmin());
+    });
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === state.view);
+    });
+  }
+
+  window.goView = function(view) {
+    const adminViews = ['plots', 'harvest', 'inventory', 'reports'];
+    if (!isAdmin() && adminViews.includes(view)) {
+      toast('हा विभाग फक्त मालकासाठी (Admin) उपलब्ध आहे');
+      return;
+    }
+    state.view = view;
+    if (!isAdmin() && view === 'expenses') state.expTab = 'labor';
+    updateTopbar();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /* ---------------- MODAL & LIGHTBOX ---------------- */
+  window.openModal = function(title, bodyHtml) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = bodyHtml;
+    document.getElementById('modalBackdrop').classList.add('open');
+  };
+  window.closeModal = function() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+    document.getElementById('modalBody').innerHTML = '';
+  };
+  window.openLightbox = function(photoId) {
+    const p = state.data.photos.find(x => x.id === photoId);
+    if (!p) return;
+    document.getElementById('lightboxCaption').textContent = `${p.tag} — ${p.caption || fmtDate(p.date)}`;
+    document.getElementById('lightboxImg').src = p.dataUrl;
+    document.getElementById('lightboxBackdrop').classList.add('open');
+  };
+  window.closeLightbox = function() {
+    document.getElementById('lightboxBackdrop').classList.remove('open');
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeModal(); closeLightbox(); }
+  });
+
+  /* ---------------- ROLE SWITCH MODAL ---------------- */
+  window.openRoleModal = function() {
+    openModal('भूमिका बदला (PIN लॉक)', `
+      <p class="small">सध्याची भूमिका: <strong>${isAdmin() ? 'मालक (Super Admin)' : 'मुकादम / कामगार (Staff)'}</strong></p>
+      <div class="btn-group mb-1">
+        <button class="btn btn-outline-green" onclick="switchToStaff()">मुकादम / कामगार मोड सुरू करा</button>
+      </div>
+      <hr style="border:none;border-top:1px solid #E5E7EB;margin:12px 0;">
+      <label>मालक (Admin) मोडसाठी PIN टाका (डीफॉल्ट: 1234)</label>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN टाका" />
+      <div class="btn-group mt-1">
+        <button class="btn btn-primary" onclick="verifyAdminPin()">मालक मोड उघडा</button>
+      </div>
+    `);
+  };
+  window.switchToStaff = function() {
+    state.role = 'staff';
+    localStorage.setItem('sm_role', 'staff');
+    closeModal();
+    goView('dashboard');
+    toast('मुकादम (Staff) मोड सुरू झाला');
+  };
+  window.verifyAdminPin = function() {
+    const val = (document.getElementById('pinInput').value || '').trim();
+    const expected = state.data.settings.adminPin || '1234';
+    if (val === expected) {
+      state.role = 'admin';
+      localStorage.setItem('sm_role', 'admin');
+      closeModal();
+      updateTopbar();
+      render();
+      toast('मालक (Admin) मोड सुरू झाला');
+    } else {
+      toast('चुकीचा PIN! कृपया पुन्हा प्रयत्न करा');
+    }
+  };
+
+  /* ---------------- WHATSAPP HELPERS ---------------- */
+  window.openWA = function(phone, text) {
+    const clean = String(phone || '').replace(/\D/g, '');
+    const num10 = clean.length > 10 && clean.startsWith('91') ? clean : (clean.length === 10 ? '91' + clean : clean);
+    const url = num10
+      ? `https://wa.me/${num10}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener');
+  };
+
+  window.shareTaskWA = function(actId) {
+    const a = state.data.activities.find(x => x.id === actId);
+    if (!a) return;
+    const p = getPlot(a.plotId);
+    const c = getCycle(a.cycleId);
+    let msg = `🌱 *शेती मास्टर - आजचे काम*\n`;
+    msg += `प्लॉट: ${p ? p.name : '-'} (${c ? c.cropName : '-'})\n`;
+    msg += `काम: ${a.type} — ${a.title}\n`;
+    msg += `तारीख: ${fmtDate(a.plannedDate)}\n`;
+    if (a.productName) msg += `औषध/साहित्य: ${a.productName}\n`;
+    if (a.dosePerPump) msg += `प्रमाण: ${a.dosePerPump} (${a.pumpSize || 15}L पंप)\n`;
+    if (a.type === 'पाणी' && (a.motorStart || a.motorHrs)) {
+      msg += `पाणी वेळ: ${a.motorStart || '-'} (${a.motorHrs || '-'} तास, ${a.elecShift || '-'})\n`;
+    }
+    if (a.phiDays > 0) msg += `सूचना: फवारणीनंतर ${a.phiDays} दिवस तोडा करू नये.\n`;
+    if (a.notes) msg += `टीप: ${a.notes}\n`;
+    openWA(state.data.settings.mukadamPhone, msg);
+  };
+
+  /* ---------------- RENDER ROUTER ---------------- */
+  function render() {
+    const main = document.getElementById('appMain');
+    if (state.view === 'dashboard') main.innerHTML = renderDashboard();
+    else if (state.view === 'plots') main.innerHTML = renderPlots();
+    else if (state.view === 'tasks') main.innerHTML = renderTasks();
+    else if (state.view === 'calc') main.innerHTML = renderCalc();
+    else if (state.view === 'expenses') main.innerHTML = renderExpenses();
+    else if (state.view === 'harvest') main.innerHTML = renderHarvest();
+    else if (state.view === 'inventory') main.innerHTML = renderInventory();
+    else if (state.view === 'reports') main.innerHTML = renderReports();
+
+    if (state.view === 'calc') calcDose();
+    if (state.view === 'reports' && state.reportsTab === 'wa' && document.getElementById('waText') && !document.getElementById('waText').value) {
+      fillWATemplate('mukadam');
+    }
+  }
+
+  /* ---------------- 1. DASHBOARD ---------------- */
+  function renderDashboard() {
+    const hasData = state.data.plots.length > 0 || state.data.crop_cycles.length > 0;
+    const t = todayIso();
+    const pending = state.data.activities.filter(a => a.status !== 'done');
+    const overdue = pending.filter(a => a.plannedDate < t).sort((a, b) => a.plannedDate.localeCompare(b.plannedDate));
+    const todays = pending.filter(a => a.plannedDate === t);
+    const upcoming = pending.filter(a => a.plannedDate > t && a.plannedDate <= addDays(t, 3)).sort((a, b) => a.plannedDate.localeCompare(b.plannedDate));
+    const lowStock = state.data.inventory.filter(i => num(i.stock) <= num(i.minStock));
+    const phiAlerts = getActivePhiAlerts();
+    const stats = getCycleStats(null);
+    const activeCycles = state.data.crop_cycles.filter(c => c.status !== 'closed');
+
+    let html = '';
+
+    // Welcome Banner on Empty DB
+    if (!hasData && isAdmin()) {
+      html += `
+        <div class="card mb-1" style="border-left:5px solid var(--primary); background:#F0FDF4;">
+          <h3 style="margin:0 0 6px;color:var(--primary);">🌾 शेती मास्टरमध्ये आपले स्वागत आहे!</h3>
+          <p class="small" style="margin:0 0 10px;">सर्व फीचर्स लगेच तपासून पाहण्यासाठी नमुना डेटा लोड करा, किंवा नव्याने आपला पहिला प्लॉट जोडा.</p>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="loadDemoData()">नमुना डेटा लोड करा</button>
+            <button class="btn btn-outline-green" onclick="goView('plots')">नव्याने सुरुवात करा</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Alerts
+    if (phiAlerts.length) {
+      const top = phiAlerts[0];
+      html += `<div class="alert-box alert-red">
+        <span>⚠️ <strong>फवारणी प्रतीक्षा काळ (PHI):</strong> ${esc(cycleLabel(top.act.cycleId))} — ${esc(top.act.productName || top.act.title)} (अजून ${top.daysLeft} दिवस तोडा सुरक्षित नाही; सुरक्षित तारीख: ${fmtDate(top.safeDate)})</span>
+      </div>`;
+    }
+    if (isAdmin() && lowStock.length) {
+      html += `<div class="alert-box alert-orange">
+        <span>📦 <strong>कमी साठा सूचना:</strong> ${lowStock.length} वस्तूंचा साठा किमान मर्यादेपेक्षा कमी आहे (${esc(lowStock.slice(0,2).map(x=>x.name).join(', '))}).</span>
+        <button class="btn btn-sm btn-accent" onclick="state.filters.invLowOnly=true;goView('inventory')">गोदाम पहा</button>
+      </div>`;
+    }
+    if (isAdmin() && stats.pendingDue > 0) {
+      html += `<div class="alert-box alert-blue">
+        <span>💰 <strong>अडत्याकडील येणे बाकी:</strong> ${fmtINR(stats.pendingDue)} वसूल करणे बाकी आहे.</span>
+        <button class="btn btn-sm btn-outline" onclick="state.harvestTab='dues';goView('harvest')">वसुली पहा</button>
+      </div>`;
+    }
+
+    // KPI Cards
+    if (isAdmin()) {
+      html += `
+        <div class="grid grid-kpi mb-1">
+          <div class="card kpi-card"><div class="kpi-label">सक्रिय प्लॉट / पिके</div><div class="kpi-val">${activeCycles.length} / ${state.data.plots.length}</div></div>
+          <div class="card kpi-card orange"><div class="kpi-label">एकूण खर्च (मजुरीसह)</div><div class="kpi-val">${fmtINR(stats.totalCost)}</div></div>
+          <div class="card kpi-card"><div class="kpi-label">निव्वळ उत्पन्न</div><div class="kpi-val">${fmtINR(stats.netSales)}</div></div>
+          <div class="card kpi-card ${stats.netProfit >= 0 ? '' : 'red'}"><div class="kpi-label">निव्वळ नफा / तोटा</div><div class="kpi-val ${stats.netProfit >= 0 ? 'text-green' : 'text-red'}">${fmtINR(stats.netProfit)}</div></div>
+          <div class="card kpi-card blue"><div class="kpi-label">प्रति किलो खर्च</div><div class="kpi-val">${stats.totalKg > 0 ? fmtINR(stats.costPerKg) + '/kg' : '-'}</div></div>
+          <div class="card kpi-card red"><div class="kpi-label">मार्केट येणे बाकी</div><div class="kpi-val">${fmtINR(stats.pendingDue)}</div></div>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="grid grid-kpi mb-1">
+          <div class="card kpi-card orange"><div class="kpi-label">आजची कामे</div><div class="kpi-val">${todays.length}</div></div>
+          <div class="card kpi-card red"><div class="kpi-label">थकीत कामे</div><div class="kpi-val">${overdue.length}</div></div>
+          <div class="card kpi-card"><div class="kpi-label">पुढील ३ दिवस</div><div class="kpi-val">${upcoming.length}</div></div>
+        </div>
+      `;
+    }
+
+    // Quick Action Bar
+    html += `
+      <div class="btn-group mb-1">
+        <button class="btn btn-sm btn-accent" onclick="openRainShiftModal()">🌧️ पावसामुळे पुढे ढकला</button>
+        <button class="btn btn-sm btn-outline-green" onclick="goView('calc')">🧪 डोस कॅल्क्युलेटर</button>
+        ${isAdmin() ? `<button class="btn btn-sm btn-primary" onclick="openExpenseModal()">+ खर्च नोंदवा</button>` : ''}
+        <button class="btn btn-sm btn-outline" onclick="openLaborModal()">+ मजूर हजेरी</button>
+      </div>
+    `;
+
+    // Task Action Feed
+    const list = state.dashTab === 'overdue' ? overdue : (state.dashTab === 'upcoming' ? upcoming : todays);
+    html += `
+      <div class="card mb-1">
+        <div class="tabs">
+          <button class="tab-btn ${state.dashTab==='today'?'active':''}" onclick="state.dashTab='today';render()">आजची कामे (${todays.length})</button>
+          <button class="tab-btn ${state.dashTab==='overdue'?'active':''}" onclick="state.dashTab='overdue';render()">थकीत / उशीर (${overdue.length})</button>
+          <button class="tab-btn ${state.dashTab==='upcoming'?'active':''}" onclick="state.dashTab='upcoming';render()">पुढील ३ दिवस (${upcoming.length})</button>
+        </div>
+        ${list.length ? list.map(a => renderTaskCard(a, true)).join('') : `<div class="empty-state">या विभागात कोणतेही प्रलंबित काम नाही 👍</div>`}
+      </div>
+    `;
+
+    // Inline SVG Chart (Admin only)
+    if (isAdmin() && state.data.crop_cycles.length > 0) {
+      html += `<div class="card">
+        <h3 style="margin:0 0 8px;color:var(--primary);font-size:1rem;">📊 पीकनिहाय खर्च विरुद्ध उत्पन्न (₹)</h3>
+        <div class="chart-box">${renderCropBarChart()}</div>
+      </div>`;
+    }
+    return html;
+  }
+
+  function renderCropBarChart() {
+    const cycles = state.data.crop_cycles;
+    const rows = cycles.map(c => {
+      const s = getCycleStats(c.id);
+      return { label: c.cropName, cost: s.totalCost, rev: s.netSales, profit: s.netProfit };
+    });
+    const maxVal = Math.max(1000, ...rows.map(r => Math.max(r.cost, r.rev, Math.abs(r.profit))));
+    const barW = 24, groupW = 120, chartH = 170, padL = 56, padB = 46, padT = 18;
+    const svgW = Math.max(320, padL + rows.length * groupW + 24);
+    const svgH = chartH + padT + padB;
+
+    let bars = '';
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (chartH / 4) * i;
+      const val = Math.round(maxVal * (1 - i / 4));
+      bars += `<line x1="${padL}" y1="${y}" x2="${svgW - 12}" y2="${y}" stroke="#E5E7EB" stroke-width="1"/>`;
+      bars += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#4B5563">${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}</text>`;
+    }
+
+    rows.forEach((r, idx) => {
+      const gx = padL + idx * groupW + 18;
+      const hCost = Math.max(2, (r.cost / maxVal) * chartH);
+      const hRev = Math.max(2, (r.rev / maxVal) * chartH);
+      const hProf = Math.max(2, (Math.max(0, r.profit) / maxVal) * chartH);
+      bars += `<rect x="${gx}" y="${padT + chartH - hCost}" width="${barW}" height="${hCost}" fill="#E65100" rx="3"><title>खर्च: ${fmtINR(r.cost)}</title></rect>`;
+      bars += `<rect x="${gx + barW + 4}" y="${padT + chartH - hRev}" width="${barW}" height="${hRev}" fill="#1B5E20" rx="3"><title>उत्पन्न: ${fmtINR(r.rev)}</title></rect>`;
+      bars += `<rect x="${gx + (barW + 4) * 2}" y="${padT + chartH - hProf}" width="${barW}" height="${hProf}" fill="${r.profit >= 0 ? '#0277BD' : '#C62828'}" rx="3"><title>नफा: ${fmtINR(r.profit)}</title></rect>`;
+      bars += `<text x="${gx + 40}" y="${padT + chartH + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">${esc(r.label)}</text>`;
+      bars += `<text x="${gx + 40}" y="${padT + chartH + 34}" text-anchor="middle" font-size="9.5" fill="${r.profit >= 0 ? '#1B5E20' : '#C62828'}">नफा: ${fmtINR(r.profit)}</text>`;
+    });
+
+    return `
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;max-width:${svgW}px;height:auto;display:block;">
+        ${bars}
+      </svg>
+      <div class="small" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;">
+        <span><strong style="color:#E65100;">■</strong> एकूण खर्च</span>
+        <span><strong style="color:#1B5E20;">■</strong> निव्वळ उत्पन्न</span>
+        <span><strong style="color:#0277BD;">■</strong> निव्वळ नफा</span>
+      </div>
+    `;
+  }
+
+  function renderTaskCard(a, compact = false) {
+    const t = todayIso();
+    const cls = a.status === 'done' ? 'done' : (a.plannedDate < t ? 'overdue' : (a.plannedDate === t ? 'today' : ''));
+    const statusBadge = a.status === 'done'
+      ? `<span class="pill pill-green">पूर्ण (${fmtDate(a.actualDate)})</span>`
+      : (a.plannedDate < t ? `<span class="pill pill-red">उशीर (${diffDays(t, a.plannedDate)} दिवस)</span>`
+        : (a.plannedDate === t ? `<span class="pill pill-orange">आजचे</span>` : `<span class="pill pill-blue">${fmtDate(a.plannedDate)}</span>`));
+    let phiTag = '';
+    if (a.status === 'done' && num(a.phiDays) > 0 && a.actualDate) {
+      const safe = addDays(a.actualDate, a.phiDays);
+      const left = diffDays(safe, t);
+      if (left > 0) phiTag = `<span class="pill pill-red">PHI प्रतीक्षा: ${left} दिवस बाकी</span>`;
+    }
+    return `
+      <div class="task-card ${cls}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <span class="pill pill-green">${esc(a.type)}</span>
+            ${statusBadge}
+            ${phiTag}
+          </div>
+          <span class="small">${esc(cycleLabel(a.cycleId))}</span>
+        </div>
+        <div class="task-title">${esc(a.title)}</div>
+        <div class="task-meta">
+          <span>📅 नियोजित: ${fmtDate(a.plannedDate)}</span>
+          ${a.productName ? `<span>🧪 ${esc(a.productName)}</span>` : ''}
+          ${a.dosePerPump ? `<span>⚖️ ${esc(a.dosePerPump)} (${a.pumpSize || 15}L पंप)</span>` : ''}
+          ${a.type === 'पाणी' && (a.motorStart || a.motorHrs) ? `<span>💧 वेळ: ${esc(a.motorStart || '-')} | ${esc(a.motorHrs || '-')} तास (${esc(a.elecShift || '-')})</span>` : ''}
+        </div>
+        ${a.notes ? `<div class="small mb-1">टीप: ${esc(a.notes)}</div>` : ''}
+        <div class="btn-group">
+          ${a.status !== 'done'
+            ? `<button class="btn btn-sm btn-primary" onclick="openCompleteTaskModal('${a.id}')">✓ पूर्ण करा</button>`
+            : `<button class="btn btn-sm btn-outline" onclick="reopenTask('${a.id}')">पुन्हा उघडा</button>`}
+          <button class="btn btn-sm btn-wa" onclick="shareTaskWA('${a.id}')">WhatsApp</button>
+          ${!compact && isAdmin() ? `<button class="btn btn-sm btn-outline" onclick="openTaskFormModal('${a.id}')">संपादन</button>` : ''}
+          ${!compact && isAdmin() ? `<button class="btn btn-sm btn-danger" onclick="deleteTask('${a.id}')">हटवा</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------------- 2. PLOTS, TEMPLATES & CYCLES ---------------- */
+  function renderPlots() {
+    return `
+      <div class="section-head">
+        <h2>🌱 प्लॉट, पीक साचे व हंगाम</h2>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn ${state.plotsTab==='cycles'?'active':''}" onclick="state.plotsTab='cycles';render()">पीक हंगाम (${state.data.crop_cycles.length})</button>
+        <button class="tab-btn ${state.plotsTab==='plots'?'active':''}" onclick="state.plotsTab='plots';render()">प्लॉट्स (${state.data.plots.length})</button>
+        <button class="tab-btn ${state.plotsTab==='templates'?'active':''}" onclick="state.plotsTab='templates';render()">पीक टेम्प्लेट्स (${state.data.crop_templates.length})</button>
+      </div>
+      ${state.plotsTab === 'cycles' ? renderCyclesSub() : (state.plotsTab === 'plots' ? renderPlotsSub() : renderTemplatesSub())}
+    `;
+  }
+
+  function renderCyclesSub() {
+    return `
+      <div class="btn-group mb-1">
+        <button class="btn btn-primary" onclick="openLaunchCycleModal()">+ नवीन पीक लागवड सुरू करा</button>
+      </div>
+      ${!state.data.crop_cycles.length ? `<div class="empty-state">अजून एकही पीक हंगाम सुरू केलेला नाही. आधी प्लॉट जोडून नवीन पीक लागवड सुरू करा.</div>` : `
+        <div class="grid grid-2">
+          ${state.data.crop_cycles.map(c => {
+            const p = getPlot(c.plotId);
+            const s = getCycleStats(c.id);
+            const dat = diffDays(todayIso(), c.plantingDate);
+            const tasks = state.data.activities.filter(a => a.cycleId === c.id);
+            const doneCount = tasks.filter(a => a.status === 'done').length;
+            return `<div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:1.08rem;color:var(--primary);">${esc(c.cropName)}</strong>
+                <span class="pill ${c.status==='closed'?'pill-orange':'pill-green'}">${c.status==='closed'?'संपले':'सक्रिय'}</span>
+              </div>
+              <div class="small mt-1">प्लॉट: <strong>${esc(p ? p.name : '-')}</strong> | प्रकार: ${esc(c.category)}</div>
+              <div class="small">लागवड: ${fmtDate(c.plantingDate)} (दिवस: ${dat}) | रोपे: ${num(c.plantCount).toLocaleString('en-IN')}</div>
+              <div class="small">कामे: ${doneCount}/${tasks.length} पूर्ण</div>
+              <hr style="border:none;border-top:1px solid #E5E7EB;margin:8px 0;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:0.84rem;">
+                <div>खर्च: <strong>${fmtINR(s.totalCost)}</strong></div>
+                <div>उत्पन्न: <strong>${fmtINR(s.netSales)}</strong></div>
+                <div>नफा: <strong class="${s.netProfit>=0?'text-green':'text-red'}">${fmtINR(s.netProfit)}</strong></div>
+                <div>खर्च/kg: <strong>${s.totalKg>0?fmtINR(s.costPerKg):'-'}</strong></div>
+              </div>
+              <div class="btn-group mt-1">
+                <button class="btn btn-sm btn-outline-green" onclick="state.filters.taskCycle='${c.id}';goView('tasks')">वेळापत्रक</button>
+                <button class="btn btn-sm btn-outline" onclick="toggleCycleStatus('${c.id}')">${c.status==='closed'?'पुन्हा सुरू':'हंगाम संपवा'}</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteCycle('${c.id}')">हटवा</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      `}
+    `;
+  }
+
+  function renderPlotsSub() {
+    return `
+      <div class="btn-group mb-1">
+        <button class="btn btn-primary" onclick="openPlotModal()">+ नवीन प्लॉट जोडा</button>
+      </div>
+      ${!state.data.plots.length ? `<div class="empty-state">एकही प्लॉट नोंदवलेला नाही.</div>` : `
+        <div class="grid grid-2">
+          ${state.data.plots.map(p => `
+            <div class="card">
+              <strong style="font-size:1.05rem;color:var(--primary);">${esc(p.name)}</strong>
+              <div class="small mt-1">क्षेत्र: ${esc(p.areaValue)} ${esc(p.areaUnit)} | माती: ${esc(p.soilType)} | पाणी: ${esc(p.waterSource)}</div>
+              ${p.notes ? `<div class="small mt-1">टीप: ${esc(p.notes)}</div>` : ''}
+              <div class="btn-group mt-1">
+                <button class="btn btn-sm btn-outline" onclick="openPlotModal('${p.id}')">संपादन</button>
+                <button class="btn btn-sm btn-danger" onclick="deletePlot('${p.id}')">हटवा</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    `;
+  }
+
+  function renderTemplatesSub() {
+    const activeTplId = state.filters.tplId || (state.data.crop_templates[0] && state.data.crop_templates[0].id);
+    const tpl = getTemplate(activeTplId);
+    return `
+      <div class="btn-group mb-1">
+        <button class="btn btn-primary" onclick="openTemplateModal()">+ नवीन पीक टेम्प्लेट</button>
+      </div>
+      <div class="card mb-1">
+        <label style="margin-top:0;">टेम्प्लेट निवडा</label>
+        <select onchange="state.filters.tplId=this.value;render()">
+          ${state.data.crop_templates.map(t => `<option value="${t.id}" ${t.id===activeTplId?'selected':''}>${esc(t.name)} (${esc(t.category)})</option>`).join('')}
+        </select>
+        ${tpl ? `
+          <div class="alert-box alert-green mt-1"><span>ℹ️ ${esc(tpl.notes || 'नमुना वेळापत्रक — आपल्या गरजेनुसार बदला.')}</span></div>
+          <div class="btn-group mb-1">
+            <button class="btn btn-sm btn-primary" onclick="openTemplateStepModal('${tpl.id}')">+ टप्पा जोडा</button>
+            <button class="btn btn-sm btn-outline" onclick="openTemplateModal('${tpl.id}')">नाव बदला</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteTemplate('${tpl.id}')">टेम्प्लेट हटवा</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>दिवस (DAT)</th><th>प्रकार</th><th>काम</th><th>औषध/साहित्य</th><th>डोस</th><th>PHI</th><th>क्रिया</th></tr></thead>
+              <tbody>
+                ${(tpl.steps || []).slice().sort((a,b)=>num(a.dayOffset)-num(b.dayOffset)).map(s => `
+                  <tr>
+                    <td><strong>${s.dayOffset >= 0 ? 'दिवस ' + s.dayOffset : s.dayOffset + ' दिवस'}</strong></td>
+                    <td><span class="pill pill-green">${esc(s.type)}</span></td>
+                    <td>${esc(s.title)}<div class="small">${esc(s.notes || '')}</div></td>
+                    <td>${esc(s.productName || '-')}</td>
+                    <td>${esc(s.dosePerPump || '-')}</td>
+                    <td>${num(s.phiDays) > 0 ? s.phiDays + ' दि.' : '-'}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-sm btn-outline" onclick="openTemplateStepModal('${tpl.id}','${s.id}')">संपादन</button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteTemplateStep('${tpl.id}','${s.id}')">×</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* Plots/Templates/Cycles Modals */
+  window.openPlotModal = function(id = '') {
+    const p = id ? getPlot(id) : { name: '', areaValue: 1, areaUnit: 'एकर', soilType: 'काळी', waterSource: 'बोअरवेल', notes: '' };
+    openModal(id ? 'प्लॉट संपादन' : 'नवीन प्लॉट जोडा', `
+      <label>प्लॉटचे नाव *</label><input id="fPlotName" value="${esc(p.name)}" placeholder="उदा. पूर्व प्लॉट क्र. १" />
+      <div class="form-row">
+        <div><label>क्षेत्र</label><input type="number" step="0.1" id="fPlotArea" value="${esc(p.areaValue)}" /></div>
+        <div><label>एकक</label><select id="fPlotUnit"><option ${p.areaUnit==='एकर'?'selected':''}>एकर</option><option ${p.areaUnit==='गुंठे'?'selected':''}>गुंठे</option></select></div>
+      </div>
+      <div class="form-row">
+        <div><label>मातीचा प्रकार</label><select id="fPlotSoil">${SOIL_TYPES.map(x=>`<option ${p.soilType===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div><label>पाणी स्रोत</label><select id="fPlotWater">${WATER_SOURCES.map(x=>`<option ${p.waterSource===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <label>टीप</label>${voiceField('fPlotNotes', 'ड्रीप, मल्चिंग किंवा विशेष माहिती', p.notes)}
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="savePlot('${id}')">जतन करा</button></div>
+    `);
+  };
+  window.savePlot = async function(id) {
+    const name = document.getElementById('fPlotName').value.trim();
+    if (!name) return toast('प्लॉटचे नाव आवश्यक आहे');
+    const obj = {
+      id: id || uid(), name,
+      areaValue: num(document.getElementById('fPlotArea').value),
+      areaUnit: document.getElementById('fPlotUnit').value,
+      soilType: document.getElementById('fPlotSoil').value,
+      waterSource: document.getElementById('fPlotWater').value,
+      notes: document.getElementById('fPlotNotes').value.trim()
+    };
+    await dbPut('plots', obj);
+    await refreshState(); closeModal(); render(); toast('प्लॉट जतन झाला');
+  };
+  window.deletePlot = async function(id) {
+    if (!confirm('हा प्लॉट हटवायचा का?')) return;
+    await dbDelete('plots', id); await refreshState(); render(); toast('प्लॉट हटवला');
+  };
+
+  window.openTemplateModal = function(id = '') {
+    const t = id ? getTemplate(id) : { name: '', category: 'भाजीपाला', notes: 'आपल्या गरजेनुसार तयार केलेले वेळापत्रक' };
+    openModal(id ? 'टेम्प्लेट संपादन' : 'नवीन पीक टेम्प्लेट', `
+      <label>टेम्प्लेट / पिकाचे नाव *</label><input id="fTplName" value="${esc(t.name)}" placeholder="उदा. कोबी, वांगी, शेवंती" />
+      <label>प्रकार</label><select id="fTplCat"><option ${t.category==='भाजीपाला'?'selected':''}>भाजीपाला</option><option ${t.category==='फुलपीक'?'selected':''}>फुलपीक</option><option ${t.category==='नगदी पीक'?'selected':''}>नगदी पीक</option></select>
+      <label>टीप</label><input id="fTplNotes" value="${esc(t.notes || '')}" />
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveTemplate('${id}')">जतन करा</button></div>
+    `);
+  };
+  window.saveTemplate = async function(id) {
+    const name = document.getElementById('fTplName').value.trim();
+    if (!name) return toast('नाव टाका');
+    const existing = id ? getTemplate(id) : null;
+    const obj = {
+      id: id || uid(), name,
+      category: document.getElementById('fTplCat').value,
+      notes: document.getElementById('fTplNotes').value.trim(),
+      steps: existing ? existing.steps : []
+    };
+    await dbPut('crop_templates', obj);
+    state.filters.tplId = obj.id;
+    await refreshState(); closeModal(); render(); toast('टेम्प्लेट जतन झाले');
+  };
+  window.deleteTemplate = async function(id) {
+    if (!confirm('हे पीक टेम्प्लेट हटवायचे का?')) return;
+    await dbDelete('crop_templates', id); state.filters.tplId = ''; await refreshState(); render();
+  };
+
+  window.openTemplateStepModal = function(tplId, stepId = '') {
+    const tpl = getTemplate(tplId); if (!tpl) return;
+    const s = stepId ? (tpl.steps.find(x => x.id === stepId) || {}) : { dayOffset: 0, type: 'फवारणी', title: '', productName: '', dosePerPump: '', pumpSize: 15, phiDays: 0, notes: '' };
+    openModal(stepId ? 'टप्पा संपादन' : 'नवीन टप्पा जोडा', `
+      <div class="form-row">
+        <div><label>लागवडीपासून दिवस (DAT)</label><input type="number" id="fsDay" value="${esc(s.dayOffset)}" placeholder="उदा. -5, 0, 15" /></div>
+        <div><label>प्रकार</label><select id="fsType">${TASK_TYPES.map(x=>`<option ${s.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <label>कामाचे नाव *</label><input id="fsTitle" value="${esc(s.title)}" placeholder="उदा. पहिली फवारणी" />
+      <label>औषध / खत / साहित्य</label><input id="fsProd" value="${esc(s.productName || '')}" />
+      <div class="form-row">
+        <div><label>डोस प्रति पंप</label><input id="fsDose" value="${esc(s.dosePerPump || '')}" placeholder="उदा. 25 ml" /></div>
+        <div><label>पंप क्षमता (L)</label><input type="number" id="fsPump" value="${esc(s.pumpSize || 15)}" /></div>
+        <div><label>PHI प्रतीक्षा दिवस</label><input type="number" id="fsPhi" value="${esc(s.phiDays || 0)}" /></div>
+      </div>
+      <label>टीप</label><input id="fsNotes" value="${esc(s.notes || '')}" />
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveTemplateStep('${tplId}','${stepId}')">जतन करा</button></div>
+    `);
+  };
+  window.saveTemplateStep = async function(tplId, stepId) {
+    const tpl = getTemplate(tplId); if (!tpl) return;
+    const title = document.getElementById('fsTitle').value.trim();
+    if (!title) return toast('कामाचे नाव आवश्यक');
+    const step = {
+      id: stepId || uid(),
+      dayOffset: num(document.getElementById('fsDay').value),
+      type: document.getElementById('fsType').value,
+      title,
+      productName: document.getElementById('fsProd').value.trim(),
+      dosePerPump: document.getElementById('fsDose').value.trim(),
+      pumpSize: num(document.getElementById('fsPump').value) || 15,
+      phiDays: num(document.getElementById('fsPhi').value),
+      notes: document.getElementById('fsNotes').value.trim()
+    };
+    if (stepId) tpl.steps = tpl.steps.map(x => x.id === stepId ? step : x);
+    else tpl.steps = [...(tpl.steps || []), step];
+    await dbPut('crop_templates', tpl);
+    await refreshState(); closeModal(); render(); toast('टप्पा जतन झाला');
+  };
+  window.deleteTemplateStep = async function(tplId, stepId) {
+    const tpl = getTemplate(tplId); if (!tpl) return;
+    tpl.steps = tpl.steps.filter(x => x.id !== stepId);
+    await dbPut('crop_templates', tpl); await refreshState(); render();
+  };
+
+  window.openLaunchCycleModal = function() {
+    if (!state.data.plots.length) { state.plotsTab = 'plots'; render(); return toast('कृपया आधी किमान एक प्लॉट जोडा'); }
+    openModal('नवीन पीक लागवड सुरू करा', `
+      <label>प्लॉट निवडा</label>
+      <select id="fcPlot">${state.data.plots.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.areaValue} ${p.areaUnit})</option>`).join('')}</select>
+      <label>पीक टेम्प्लेट निवडा</label>
+      <select id="fcTpl">${state.data.crop_templates.map(t=>`<option value="${t.id}">${esc(t.name)} (${(t.steps||[]).length} टप्पे)</option>`).join('')}</select>
+      <div class="form-row">
+        <div><label>लागवड तारीख</label><input type="date" id="fcDate" value="${todayIso()}" /></div>
+        <div><label>एकूण रोपे / झाडे</label><input type="number" id="fcCount" value="5000" /></div>
+      </div>
+      <p class="small">टेम्प्लेटमधील सर्व टप्पे निवडलेल्या लागवड तारखेनुसार आपोआप वेळापत्रकात जोडले जातील.</p>
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="launchCycle()">लागवड व वेळापत्रक तयार करा</button></div>
+    `);
+  };
+  window.launchCycle = async function() {
+    const plotId = document.getElementById('fcPlot').value;
+    const tplId = document.getElementById('fcTpl').value;
+    const plantingDate = document.getElementById('fcDate').value || todayIso();
+    const plantCount = num(document.getElementById('fcCount').value);
+    const tpl = getTemplate(tplId); if (!tpl) return;
+    const cropName = tpl.name.replace(/\s*\(नमुना.*?\)/, '').trim();
+    const cyc = { id: uid(), plotId, templateId: tplId, cropName, category: tpl.category, plantingDate, plantCount, status: 'active' };
+    await dbPut('crop_cycles', cyc);
+    for (const st of (tpl.steps || [])) {
+      await dbPut('activities', {
+        id: uid(), cycleId: cyc.id, plotId, type: st.type, title: st.title,
+        productName: st.productName || '', dosePerPump: st.dosePerPump || '', pumpSize: st.pumpSize || 15,
+        phiDays: num(st.phiDays), plannedDate: addDays(plantingDate, st.dayOffset),
+        status: 'pending', actualDate: '', delayReason: '', invItemId: '', invQtyUsed: 0, invTxnId: '',
+        motorStart: '', motorHrs: '', elecShift: '', notes: st.notes || ''
+      });
+    }
+    await refreshState(); closeModal(); render(); toast('नवीन पीक हंगाम व वेळापत्रक तयार झाले!');
+  };
+  window.toggleCycleStatus = async function(id) {
+    const c = getCycle(id); if (!c) return;
+    c.status = c.status === 'closed' ? 'active' : 'closed';
+    await dbPut('crop_cycles', c); await refreshState(); render();
+  };
+  window.deleteCycle = async function(id) {
+    if (!confirm('हा हंगाम आणि त्यातील सर्व कामे हटवायची का?')) return;
+    const acts = state.data.activities.filter(a => a.cycleId === id);
+    for (const a of acts) { await rollbackTaskInventory(a); await dbDelete('activities', a.id); }
+    await dbDelete('crop_cycles', id); await refreshState(); render(); toast('हंगाम हटवला');
+  };
+
+  /* ---------------- 3. TASK ENGINE ---------------- */
+  function renderTasks() {
+    const f = state.filters;
+    const t = todayIso();
+    let list = state.data.activities.slice();
+    if (f.taskPlot) list = list.filter(a => a.plotId === f.taskPlot);
+    if (f.taskCycle) list = list.filter(a => a.cycleId === f.taskCycle);
+    if (f.taskType) list = list.filter(a => a.type === f.taskType);
+    if (f.taskStatus === 'pending') list = list.filter(a => a.status !== 'done');
+    else if (f.taskStatus === 'today') list = list.filter(a => a.status !== 'done' && a.plannedDate === t);
+    else if (f.taskStatus === 'overdue') list = list.filter(a => a.status !== 'done' && a.plannedDate < t);
+    else if (f.taskStatus === 'done') list = list.filter(a => a.status === 'done');
+    list.sort((a, b) => a.plannedDate.localeCompare(b.plannedDate));
+
+    return `
+      <div class="section-head">
+        <h2>📅 दैनिक वेळापत्रक व कामे</h2>
+        <div class="btn-group">
+          <button class="btn btn-sm btn-accent" onclick="openRainShiftModal()">🌧️ पावसामुळे रिशेड्यूल</button>
+          <button class="btn btn-sm btn-outline-green" onclick="exportTasksICS()">📆 कॅलेंडर (.ics)</button>
+          ${isAdmin() ? `<button class="btn btn-sm btn-primary" onclick="openTaskFormModal()">+ नवीन काम</button>` : ''}
+        </div>
+      </div>
+      <div class="card mb-1">
+        <div class="form-row">
+          <div><label style="margin-top:0;">प्लॉट</label><select onchange="state.filters.taskPlot=this.value;render()"><option value="">सर्व प्लॉट्स</option>${state.data.plots.map(p=>`<option value="${p.id}" ${f.taskPlot===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+          <div><label style="margin-top:0;">पीक हंगाम</label><select onchange="state.filters.taskCycle=this.value;render()"><option value="">सर्व हंगाम</option>${state.data.crop_cycles.map(c=>`<option value="${c.id}" ${f.taskCycle===c.id?'selected':''}>${esc(cycleLabel(c.id))}</option>`).join('')}</select></div>
+          <div><label style="margin-top:0;">प्रकार</label><select onchange="state.filters.taskType=this.value;render()"><option value="">सर्व प्रकार</option>${TASK_TYPES.map(x=>`<option ${f.taskType===x?'selected':''}>${x}</option>`).join('')}</select></div>
+          <div><label style="margin-top:0;">स्थिती</label><select onchange="state.filters.taskStatus=this.value;render()">
+            <option value="all" ${f.taskStatus==='all'?'selected':''}>सर्व</option>
+            <option value="pending" ${f.taskStatus==='pending'?'selected':''}>बाकी (Pending)</option>
+            <option value="today" ${f.taskStatus==='today'?'selected':''}>आजचे</option>
+            <option value="overdue" ${f.taskStatus==='overdue'?'selected':''}>उशीर झालेले</option>
+            <option value="done" ${f.taskStatus==='done'?'selected':''}>पूर्ण</option>
+          </select></div>
+        </div>
+      </div>
+      ${list.length ? list.map(a => renderTaskCard(a, false)).join('') : `<div class="empty-state">निवडलेल्या फिल्टरनुसार कोणतेही काम सापडले नाही.</div>`}
+    `;
+  }
+
+  window.openTaskFormModal = function(id = '') {
+    const a = id ? state.data.activities.find(x => x.id === id) : {
+      cycleId: state.data.crop_cycles[0] ? state.data.crop_cycles[0].id : '',
+      type: 'फवारणी', title: '', productName: '', dosePerPump: '', pumpSize: 15, phiDays: 0,
+      plannedDate: todayIso(), notes: '', motorStart: '', motorHrs: '', elecShift: 'दिवसाची'
+    };
+    if (!state.data.crop_cycles.length) return toast('आधी पीक हंगाम सुरू करा');
+    openModal(id ? 'काम संपादन' : 'नवीन काम जोडा', `
+      <label>पीक हंगाम</label>
+      <select id="ftCycle">${state.data.crop_cycles.map(c=>`<option value="${c.id}" ${a.cycleId===c.id?'selected':''}>${esc(cycleLabel(c.id))}</option>`).join('')}</select>
+      <div class="form-row">
+        <div><label>प्रकार</label><select id="ftType">${TASK_TYPES.map(x=>`<option ${a.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div><label>नियोजित तारीख</label><input type="date" id="ftDate" value="${esc(a.plannedDate)}" /></div>
+      </div>
+      <label>कामाचे नाव *</label>${voiceField('ftTitle', 'उदा. फवारणी किंवा पाणी देणे', a.title)}
+      <div class="form-row">
+        <div><label>औषध / खत नाव</label><input id="ftProd" value="${esc(a.productName || '')}" /></div>
+        <div><label>डोस प्रति पंप</label><input id="ftDose" value="${esc(a.dosePerPump || '')}" /></div>
+        <div><label>PHI प्रतीक्षा दिवस</label><input type="number" id="ftPhi" value="${esc(a.phiDays || 0)}" /></div>
+      </div>
+      <label>टीप</label>${voiceField('ftNotes', 'विशेष सूचना', a.notes || '', true)}
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveTaskForm('${id}')">जतन करा</button></div>
+    `);
+  };
+  window.saveTaskForm = async function(id) {
+    const title = document.getElementById('ftTitle').value.trim();
+    if (!title) return toast('कामाचे नाव आवश्यक');
+    const cycleId = document.getElementById('ftCycle').value;
+    const cyc = getCycle(cycleId);
+    const existing = id ? state.data.activities.find(x => x.id === id) : {};
+    const obj = Object.assign({}, existing, {
+      id: id || uid(), cycleId, plotId: cyc ? cyc.plotId : '',
+      type: document.getElementById('ftType').value, title,
+      productName: document.getElementById('ftProd').value.trim(),
+      dosePerPump: document.getElementById('ftDose').value.trim(),
+      pumpSize: existing.pumpSize || 15,
+      phiDays: num(document.getElementById('ftPhi').value),
+      plannedDate: document.getElementById('ftDate').value || todayIso(),
+      status: existing.status || 'pending',
+      notes: document.getElementById('ftNotes').value.trim()
+    });
+    await dbPut('activities', obj);
+    await refreshState(); closeModal(); render(); toast('काम जतन झाले');
+  };
+
+  window.openCompleteTaskModal = function(id) {
+    const a = state.data.activities.find(x => x.id === id); if (!a) return;
+    const isIrr = a.type === 'पाणी';
+    const invOptions = state.data.inventory.map(i => `<option value="${i.id}" ${a.invItemId===i.id?'selected':''}>${esc(i.name)} (शिल्लक: ${fmtDec(i.stock)} ${esc(i.unit)})</option>`).join('');
+    openModal('काम पूर्ण केल्याची नोंद', `
+      <p><strong>${esc(a.title)}</strong> <span class="small">(${esc(a.type)})</span></p>
+      <div class="form-row">
+        <div><label>पूर्ण झाल्याची तारीख</label><input type="date" id="ctDate" value="${todayIso()}" /></div>
+        <div><label>विलंब कारण (उशीर झाला असल्यास)</label><input id="ctDelay" placeholder="उदा. पाऊस, वीज नाही, मजूर अनुपलब्ध" /></div>
+      </div>
+      ${isIrr ? `
+        <div class="form-row">
+          <div><label>मोटर सुरू वेळ</label><input type="time" id="ctMStart" value="${esc(a.motorStart || '06:30')}" /></div>
+          <div><label>एकूण तास</label><input type="number" step="0.5" id="ctMHrs" value="${esc(a.motorHrs || '2')}" /></div>
+          <div><label>वीज पाळी</label><select id="ctShift"><option>दिवसाची</option><option>रात्रीची</option></select></div>
+        </div>
+      ` : ''}
+      ${isAdmin() && state.data.inventory.length ? `
+        <div class="form-row">
+          <div><label>गोदामातून वापरलेली वस्तू (साठा आपोआप कमी होईल)</label><select id="ctInv"><option value="">-- काही नाही --</option>${invOptions}</select></div>
+          <div><label>वापरलेले प्रमाण</label><input type="number" step="0.1" id="ctQty" value="${num(a.invQtyUsed) || ''}" placeholder="उदा. 2" /></div>
+        </div>
+      ` : ''}
+      <label>फोटो जोडा (रोग/कीड किंवा पाणी स्थिती — ऐच्छिक)</label>
+      <input type="file" id="ctPhoto" accept="image/*" capture="environment" />
+      <label>टीप</label>${voiceField('ctNotes', 'कामाचा अनुभव किंवा निरीक्षण', a.notes || '')}
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="confirmCompleteTask('${id}')">पूर्ण म्हणून जतन करा</button></div>
+    `);
+  };
+  window.confirmCompleteTask = async function(id) {
+    const a = state.data.activities.find(x => x.id === id); if (!a) return;
+    await rollbackTaskInventory(a);
+    a.status = 'done';
+    a.actualDate = document.getElementById('ctDate').value || todayIso();
+    a.delayReason = document.getElementById('ctDelay').value.trim();
+    a.notes = document.getElementById('ctNotes').value.trim();
+    if (document.getElementById('ctMStart')) {
+      a.motorStart = document.getElementById('ctMStart').value;
+      a.motorHrs = document.getElementById('ctMHrs').value;
+      a.elecShift = document.getElementById('ctShift').value;
+    }
+    if (document.getElementById('ctInv')) {
+      a.invItemId = document.getElementById('ctInv').value;
+      a.invQtyUsed = num(document.getElementById('ctQty').value);
+      await applyTaskInventory(a);
+    }
+    const photoInput = document.getElementById('ctPhoto');
+    if (photoInput && photoInput.files && photoInput.files[0]) {
+      const pid = await savePhotoFromInput(photoInput, a.type === 'पाणी' ? 'पाणी/स्थिती' : 'रोग/कीड', a.title);
+      a.photoId = pid;
+    }
+    await dbPut('activities', a);
+    await refreshState(); closeModal(); render(); toast('काम पूर्ण नोंदवले!');
+  };
+  window.reopenTask = async function(id) {
+    const a = state.data.activities.find(x => x.id === id); if (!a) return;
+    await rollbackTaskInventory(a);
+    a.status = 'pending'; a.actualDate = '';
+    await dbPut('activities', a);
+    await refreshState(); render(); toast('काम पुन्हा बाकी केले व साठा परत जोडला');
+  };
+  window.deleteTask = async function(id) {
+    if (!confirm('हे काम हटवायचे का? (वापरलेला स्टॉक आपोआप परत जमा होईल)')) return;
+    const a = state.data.activities.find(x => x.id === id);
+    await rollbackTaskInventory(a);
+    await dbDelete('activities', id);
+    await refreshState(); render(); toast('काम हटवले');
+  };
+
+  window.openRainShiftModal = function() {
+    openModal('🌧️ पावसामुळे स्मार्ट रिशेड्यूल', `
+      <p class="small">निवडलेल्या पीक हंगामातील किंवा सर्व थकीत प्रलंबित कामे एका क्लिकवर पुढे ढकला.</p>
+      <label>कोणती कामे पुढे ढकलायची?</label>
+      <select id="rsScope">
+        <option value="overdue">फक्त आजचे व थकीत (Overdue) कामे</option>
+        ${state.data.crop_cycles.filter(c=>c.status!=='closed').map(c=>`<option value="${c.id}">संपूर्ण हंगाम: ${esc(cycleLabel(c.id))}</option>`).join('')}
+      </select>
+      <label>किती दिवसांनी पुढे ढकलायचे?</label>
+      <div class="btn-group mt-1">
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('rsDays').value=1">+1 दिवस</button>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('rsDays').value=2">+2 दिवस</button>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('rsDays').value=3">+3 दिवस</button>
+      </div>
+      <input type="number" id="rsDays" value="1" min="1" max="30" class="mt-1" />
+      <div class="btn-group mt-2"><button class="btn btn-accent" onclick="applyRainShift()">तारखा पुढे ढकला</button></div>
+    `);
+  };
+  window.applyRainShift = async function() {
+    const scope = document.getElementById('rsScope').value;
+    const days = Math.max(1, Math.round(num(document.getElementById('rsDays').value)));
+    const t = todayIso();
+    let count = 0;
+    for (const a of state.data.activities) {
+      if (a.status === 'done') continue;
+      if ((scope === 'overdue' && a.plannedDate <= t) || (scope === a.cycleId && a.plannedDate >= t)) {
+        a.plannedDate = addDays(a.plannedDate, days);
+        await dbPut('activities', a);
+        count++;
+      }
+    }
+    await refreshState(); closeModal(); render();
+    toast(`${count} कामे ${days} दिवसांनी पुढे ढकलली!`);
+  };
+
+  window.exportTasksICS = function() {
+    const pending = state.data.activities.filter(a => a.status !== 'done');
+    if (!pending.length) return toast('एक्सपोर्ट करण्यासाठी बाकी कामे नाहीत');
+    let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ShetiMaster//Marathi//MR\r\n';
+    pending.forEach(a => {
+      const d = a.plannedDate.replace(/-/g, '');
+      const dNext = addDays(a.plannedDate, 1).replace(/-/g, '');
+      const desc = `${cycleLabel(a.cycleId)} | ${a.productName || ''} ${a.dosePerPump || ''}`.replace(/\r?\n/g, ' ');
+      ics += `BEGIN:VEVENT\r\nUID:${a.id}@shetimaster\r\nDTSTART;VALUE=DATE:${d}\r\nDTEND;VALUE=DATE:${dNext}\r\nSUMMARY:${a.type}: ${a.title}\r\nDESCRIPTION:${desc}\r\nEND:VEVENT\r\n`;
+    });
+    ics += 'END:VCALENDAR\r\n';
+    downloadBlob(ics, 'text/calendar;charset=utf-8', `sheti-schedule-${todayIso()}.ics`);
+    toast('Google Calendar (.ics) फाईल डाउनलोड झाली');
+  };
+
+  /* ---------------- 4. DOSE CALCULATOR ---------------- */
+  function renderCalc() {
+    return `
+      <div class="section-head"><h2>🧪 फवारणी व डोस कॅल्क्युलेटर</h2></div>
+      <div class="card">
+        <div class="form-row">
+          <div><label>पंपाची संख्या</label><input type="number" id="dcPumps" value="10" min="1" step="0.5" oninput="calcDose()" /></div>
+          <div><label>एका पंपाची क्षमता (लिटर)</label>
+            <select id="dcTank" onchange="calcDose()">
+              <option value="15">15 लिटर</option>
+              <option value="16">16 लिटर</option>
+              <option value="20">20 लिटर</option>
+              <option value="200">200 लिटर (बॅरल/एसटीपी)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group mt-1">
+          <span class="small">क्षेत्रानुसार अंदाज पंप:</span>
+          <button class="btn btn-sm btn-outline" onclick="document.getElementById('dcPumps').value=5;calcDose()">अर्धा एकर (~5 पंप)</button>
+          <button class="btn btn-sm btn-outline" onclick="document.getElementById('dcPumps').value=10;calcDose()">१ एकर (~10 पंप)</button>
+          <button class="btn btn-sm btn-outline" onclick="document.getElementById('dcPumps').value=15;calcDose()">१.५ एकर (~15 पंप)</button>
+        </div>
+        <div class="form-row mt-1">
+          <div><label>डोस प्रमाण (संख्या)</label><input type="number" id="dcDose" value="2" step="0.1" oninput="calcDose()" /></div>
+          <div><label>डोस एकक</label>
+            <select id="dcUnit" onchange="calcDose()">
+              <option value="ml/L">मिली / लिटर (ml/L)</option>
+              <option value="g/L">ग्रॅम / लिटर (g/L)</option>
+              <option value="ml/पंप">मिली / पंप</option>
+              <option value="g/पंप">ग्रॅम / पंप</option>
+            </select>
+          </div>
+        </div>
+        ${isAdmin() && state.data.inventory.length ? `
+          <label>गोदाम साठा तपासा (ऐच्छिक)</label>
+          <select id="dcInv" onchange="calcDose()">
+            <option value="">-- निवड करू नका --</option>
+            ${state.data.inventory.map(i=>`<option value="${i.id}">${esc(i.name)} (${fmtDec(i.stock)} ${esc(i.unit)})</option>`).join('')}
+          </select>
+        ` : ''}
+        <div class="alert-box alert-green mt-2" id="dcResult" style="display:block;font-size:1rem;"></div>
+      </div>
+    `;
+  }
+
+  window.calcDose = function() {
+    const pumpsEl = document.getElementById('dcPumps'); if (!pumpsEl) return;
+    const pumps = num(pumpsEl.value);
+    const tank = num(document.getElementById('dcTank').value);
+    const dose = num(document.getElementById('dcDose').value);
+    const unit = document.getElementById('dcUnit').value;
+    const totalWater = pumps * tank;
+    let totalAmt = unit.endsWith('/L') ? totalWater * dose : pumps * dose;
+    const isMl = unit.startsWith('ml');
+    const bigTxt = isMl
+      ? `${fmtDec(totalAmt)} मिली (${fmtDec(totalAmt / 1000)} लिटर)`
+      : `${fmtDec(totalAmt)} ग्रॅम (${fmtDec(totalAmt / 1000)} किलो)`;
+
+    let stockHtml = '';
+    const invEl = document.getElementById('dcInv');
+    if (invEl && invEl.value) {
+      const item = getInvItem(invEl.value);
+      if (item) {
+        let reqInUnit = totalAmt;
+        if (item.unit === 'लिटर' && isMl) reqInUnit = totalAmt / 1000;
+        if (item.unit === 'किलो' && !isMl) reqInUnit = totalAmt / 1000;
+        const ok = num(item.stock) >= reqInUnit;
+        stockHtml = `<div class="mt-1 ${ok ? 'text-green' : 'text-red'}">गोदाम साठा (${esc(item.name)}): ${fmtDec(item.stock)} ${esc(item.unit)} — ${ok ? '✓ पुरेसा साठा उपलब्ध आहे' : '⚠️ साठा कमी आहे!'}</div>`;
+      }
+    }
+    document.getElementById('dcResult').innerHTML = `
+      <div>एकूण पाणी: <strong>${fmtDec(totalWater)} लिटर</strong></div>
+      <div style="font-size:1.15rem;margin-top:4px;">एकूण लागणारे औषध/खत: <strong>${bigTxt}</strong></div>
+      <div>प्रति पंप डोस: <strong>${fmtDec(unit.endsWith('/L') ? tank * dose : dose)} ${isMl ? 'मिली' : 'ग्रॅम'}</strong></div>
+      ${stockHtml}
+    `;
+  };
+
+  /* ---------------- 5. EXPENSES & LABOR ---------------- */
+  function renderExpenses() {
+    if (!isAdmin()) state.expTab = 'labor';
+    return `
+      <div class="section-head">
+        <h2>💸 ${isAdmin() ? 'खर्च व मजूर खातेवही' : 'मजूर हजेरी नोंद'}</h2>
+      </div>
+      <div class="tabs">
+        ${isAdmin() ? `<button class="tab-btn ${state.expTab==='expenses'?'active':''}" onclick="state.expTab='expenses';render()">खर्च खातेवही (${state.data.expenses.length})</button>` : ''}
+        <button class="tab-btn ${state.expTab==='labor'?'active':''}" onclick="state.expTab='labor';render()">मजूर हजेरी व उचल (${state.data.labor_logs.length})</button>
+      </div>
+      ${state.expTab === 'expenses' && isAdmin() ? renderExpSub() : renderLaborSub()}
+    `;
+  }
+
+  function renderExpSub() {
+    const f = state.filters;
+    let list = state.data.expenses.slice();
+    if (f.expCycle) list = list.filter(e => e.cycleId === f.expCycle);
+    if (f.expCat) list = list.filter(e => e.category === f.expCat);
+    if (f.expCreditOnly) list = list.filter(e => e.status === 'बाकी');
+    if (f.expFrom) list = list.filter(e => e.date >= f.expFrom);
+    if (f.expTo) list = list.filter(e => e.date <= f.expTo);
+    list.sort((a, b) => b.date.localeCompare(a.date));
+    const sumAmt = list.reduce((s, e) => s + num(e.amount), 0);
+    const creditSum = list.filter(e => e.status === 'बाकी').reduce((s, e) => s + num(e.amount), 0);
+
+    return `
+      <div class="btn-group mb-1">
+        <button class="btn btn-primary" onclick="openExpenseModal()">+ नवीन खर्च नोंदवा</button>
+      </div>
+      <div class="card mb-1">
+        <div class="form-row">
+          <div><label style="margin-top:0;">हंगाम</label><select onchange="state.filters.expCycle=this.value;render()"><option value="">सर्व</option>${state.data.crop_cycles.map(c=>`<option value="${c.id}" ${f.expCycle===c.id?'selected':''}>${esc(cycleLabel(c.id))}</option>`).join('')}</select></div>
+          <div><label style="margin-top:0;">प्रकार</label><select onchange="state.filters.expCat=this.value;render()"><option value="">सर्व</option>${EXP_CATS.map(x=>`<option ${f.expCat===x?'selected':''}>${x}</option>`).join('')}</select></div>
+          <div><label style="margin-top:0;">तारखेपासून</label><input type="date" value="${f.expFrom}" onchange="state.filters.expFrom=this.value;render()" /></div>
+          <div><label style="margin-top:0;">तारखेपर्यंत</label><input type="date" value="${f.expTo}" onchange="state.filters.expTo=this.value;render()" /></div>
+        </div>
+        <label class="checkbox-row"><input type="checkbox" ${f.expCreditOnly?'checked':''} onchange="state.filters.expCreditOnly=this.checked;render()" /> फक्त उधार बाकी खर्च दाखवा</label>
+        <div class="alert-box alert-green mt-1">
+          <span>निवडलेले एकूण खर्च: <strong>${fmtINR(sumAmt)}</strong></span>
+          <span class="text-red">उधार बाकी: <strong>${fmtINR(creditSum)}</strong></span>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        ${!list.length ? `<div class="empty-state">खर्च नोंदी नाहीत.</div>` : `
+        <table>
+          <thead><tr><th>तारीख</th><th>हंगाम</th><th>प्रकार / तपशील</th><th>दुकानदार</th><th>रक्कम</th><th>स्थिती</th><th>क्रिया</th></tr></thead>
+          <tbody>
+            ${list.map(e => `<tr>
+              <td style="white-space:nowrap;">${fmtDate(e.date)}</td>
+              <td>${esc(cycleLabel(e.cycleId))}</td>
+              <td><strong>${esc(e.category)}</strong><div class="small">${esc(e.desc)}</div>${e.photoId?`<button class="btn btn-sm btn-outline" onclick="openLightbox('${e.photoId}')">📷 बिल</button>`:''}</td>
+              <td>${esc(e.supplier || '-')}</td>
+              <td><strong>${fmtINR(e.amount)}</strong><div class="small">${esc(e.mode)}</div></td>
+              <td><span class="pill ${e.status==='बाकी'?'pill-red':'pill-green'}">${esc(e.status)}</span></td>
+              <td style="white-space:nowrap;">
+                ${e.status==='बाकी'?`<button class="btn btn-sm btn-primary" onclick="markExpensePaid('${e.id}')">दिले</button>`:''}
+                <button class="btn btn-sm btn-outline" onclick="openExpenseModal('${e.id}')">संपादन</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteExpense('${e.id}')">×</button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`}
+      </div>
+    `;
+  }
+
+  window.openExpenseModal = function(id = '') {
+    if (!state.data.crop_cycles.length) return toast('आधी पीक हंगाम सुरू करा');
+    const e = id ? state.data.expenses.find(x => x.id === id) : {
+      date: todayIso(), cycleId: state.data.crop_cycles[0].id, category: 'खते',
+      desc: '', supplier: '', amount: '', mode: 'रोख', status: 'दिले', photoId: ''
+    };
+    openModal(id ? 'खर्च संपादन' : 'नवीन खर्च नोंदवा', `
+      <div class="form-row">
+        <div><label>तारीख</label><input type="date" id="feDate" value="${esc(e.date)}" /></div>
+        <div><label>पीक हंगाम</label><select id="feCycle">${state.data.crop_cycles.map(c=>`<option value="${c.id}" ${e.cycleId===c.id?'selected':''}>${esc(cycleLabel(c.id))}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div><label>खर्चाचा प्रकार</label><select id="feCat">${EXP_CATS.map(x=>`<option ${e.category===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div><label>रक्कम (₹) *</label><input type="number" step="1" id="feAmt" value="${esc(e.amount)}" /></div>
+      </div>
+      <label>तपशील</label>${voiceField('feDesc', 'उदा. ट्रॅक्टर नांगरणी किंवा खत पिशव्या', e.desc)}
+      <label>दुकानदार / कृषी केंद्र नाव</label><input id="feSup" value="${esc(e.supplier || '')}" />
+      <div class="form-row">
+        <div><label>पेमेंट पद्धत</label><select id="feMode"><option ${e.mode==='रोख'?'selected':''}>रोख</option><option ${e.mode==='ऑनलाईन'?'selected':''}>ऑनलाईन</option><option ${e.mode==='उधार'?'selected':''}>उधार</option></select></div>
+        <div><label>स्थिती</label><select id="feStatus"><option ${e.status==='दिले'?'selected':''}>दिले</option><option ${e.status==='बाकी'?'selected':''}>बाकी</option></select></div>
+      </div>
+      <label>बिल पावती फोटो (ऐच्छिक)</label><input type="file" id="fePhoto" accept="image/*" />
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveExpense('${id}')">जतन करा</button></div>
+    `);
+  };
+  window.saveExpense = async function(id) {
+    const amt = num(document.getElementById('feAmt').value);
+    if (amt <= 0) return toast('योग्य रक्कम टाका');
+    const prev = id ? state.data.expenses.find(x => x.id === id) : {};
+    let photoId = prev.photoId || '';
+    const pIn = document.getElementById('fePhoto');
+    if (pIn && pIn.files && pIn.files[0]) photoId = await savePhotoFromInput(pIn, 'बिल पावती', document.getElementById('feDesc').value.trim() || 'खर्च बिल');
+    const obj = Object.assign({}, prev, {
+      id: id || uid(),
+      date: document.getElementById('feDate').value || todayIso(),
+      cycleId: document.getElementById('feCycle').value,
+      category: document.getElementById('feCat').value,
+      desc: document.getElementById('feDesc').value.trim(),
+      supplier: document.getElementById('feSup').value.trim(),
+      amount: amt,
+      mode: document.getElementById('feMode').value,
+      status: document.getElementById('feStatus').value,
+      photoId
+    });
+    await dbPut('expenses', obj); await refreshState(); closeModal(); render(); toast('खर्च जतन झाला');
+  };
+  window.markExpensePaid = async function(id) {
+    const e = state.data.expenses.find(x => x.id === id); if (!e) return;
+    e.status = 'दिले'; await dbPut('expenses', e); await refreshState(); render(); toast('उधार खर्च पूर्ण नोंदवला');
+  };
+  window.deleteExpense = async function(id) {
+    if (!confirm('हा खर्च हटवायचा का?')) return;
+    const linkedTxn = state.data.inventory_txns.find(t => t.linkedExpenseId === id);
+    if (linkedTxn) {
+      linkedTxn.linkedExpenseId = '';
+      await dbPut('inventory_txns', linkedTxn);
+    }
+    await dbDelete('expenses', id); await refreshState(); render(); toast('खर्च हटवला');
+  };
+
+  /* Labor */
+  function renderLaborSub() {
+    const list = state.data.labor_logs.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const totalGross = list.reduce((s, l) => s + laborTotals(l).gross, 0);
+    return `
+      <div class="btn-group mb-1"><button class="btn btn-primary" onclick="openLaborModal()">+ मजूर हजेरी नोंदवा</button></div>
+      ${isAdmin() ? `<div class="alert-box alert-green"><span>एकूण मजुरी खर्च (आपोआप पीक खर्चात धरला जातो): <strong>${fmtINR(totalGross)}</strong></span></div>` : ''}
+      <div class="card table-wrap">
+        ${!list.length ? `<div class="empty-state">अजून मजुरी नोंदी नाहीत.</div>` : `
+        <table>
+          <thead><tr><th>तारीख</th><th>हंगाम</th><th>काम</th><th>पुरुष/स्त्री</th>${isAdmin() ? '<th>एकूण</th><th>उचल</th><th>निव्वळ</th><th>स्थिती</th><th>क्रिया</th>' : ''}</tr></thead>
+          <tbody>
+            ${list.map(l => {
+              const t = laborTotals(l);
+              return `<tr>
+                <td style="white-space:nowrap;">${fmtDate(l.date)}</td>
+                <td>${esc(cycleLabel(l.cycleId))}</td>
+                <td>${esc(l.workDesc)}</td>
+                <td>${num(l.maleCount)} पु. / ${num(l.femaleCount)} स्त्री</td>
+                ${isAdmin() ? `
+                  <td>${fmtINR(t.gross)}</td>
+                  <td>${fmtINR(l.advance)}</td>
+                  <td><strong>${fmtINR(t.net)}</strong></td>
+                  <td><span class="pill ${l.paid?'pill-green':'pill-red'}">${l.paid?'दिले':'बाकी'}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm btn-outline" onclick="toggleLaborPaid('${l.id}')">${l.paid?'बाकी करा':'दिले'}</button>
+                    <button class="btn btn-sm btn-outline" onclick="openLaborModal('${l.id}')">संपादन</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteLabor('${l.id}')">×</button>
+                  </td>
+                ` : ''}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`}
+      </div>
+    `;
+  }
+  window.openLaborModal = function(id = '') {
+    if (!state.data.crop_cycles.length) return toast('आधी पीक हंगाम सुरू करा');
+    const l = id ? state.data.labor_logs.find(x => x.id === id) : {
+      date: todayIso(), cycleId: state.data.crop_cycles[0].id, workDesc: '',
+      maleCount: 0, maleRate: 400, femaleCount: 0, femaleRate: 250, advance: 0, paid: false
+    };
+    openModal(id ? 'मजूर हजेरी संपादन' : 'नवीन मजूर हजेरी', `
+      <div class="form-row">
+        <div><label>तारीख</label><input type="date" id="flDate" value="${esc(l.date)}" /></div>
+        <div><label>पीक हंगाम</label><select id="flCycle">${state.data.crop_cycles.map(c=>`<option value="${c.id}" ${l.cycleId===c.id?'selected':''}>${esc(cycleLabel(c.id))}</option>`).join('')}</select></div>
+      </div>
+      <label>कामाचा तपशील *</label>${voiceField('flDesc', 'उदा. खुरपणी, फवारणी, तोडा', l.workDesc)}
+      <div class="form-row">
+        <div><label>पुरुष संख्या</label><input type="number" id="flMC" value="${esc(l.maleCount)}" /></div>
+        <div><label>पुरुष दर (₹)</label><input type="number" id="flMR" value="${esc(l.maleRate)}" ${isAdmin()?'':'readonly'} /></div>
+      </div>
+      <div class="form-row">
+        <div><label>स्त्री संख्या</label><input type="number" id="flFC" value="${esc(l.femaleCount)}" /></div>
+        <div><label>स्त्री दर (₹)</label><input type="number" id="flFR" value="${esc(l.femaleRate)}" ${isAdmin()?'':'readonly'} /></div>
+      </div>
+      ${isAdmin() ? `<div class="form-row">
+        <div><label>उचल दिलेली (₹)</label><input type="number" id="flAdv" value="${esc(l.advance)}" /></div>
+        <div><label>पगार स्थिती</label><select id="flPaid"><option value="0" ${!l.paid?'selected':''}>बाकी</option><option value="1" ${l.paid?'selected':''}>दिले</option></select></div>
+      </div>` : ''}
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveLabor('${id}')">जतन करा</button></div>
+    `);
+  };
+  window.saveLabor = async function(id) {
+    const workDesc = document.getElementById('flDesc').value.trim();
+    if (!workDesc) return toast('कामाचा तपशील लिहा');
+    const prev = id ? state.data.labor_logs.find(x => x.id === id) : {};
+    const obj = {
+      id: id || uid(),
+      date: document.getElementById('flDate').value || todayIso(),
+      cycleId: document.getElementById('flCycle').value, workDesc,
+      maleCount: num(document.getElementById('flMC').value),
+      maleRate: num(document.getElementById('flMR').value),
+      femaleCount: num(document.getElementById('flFC').value),
+      femaleRate: num(document.getElementById('flFR').value),
+      advance: document.getElementById('flAdv') ? num(document.getElementById('flAdv').value) : num(prev.advance),
+      paid: document.getElementById('flPaid') ? document.getElementById('flPaid').value === '1' : Boolean(prev.paid)
+    };
+    await dbPut('labor_logs', obj); await refreshState(); closeModal(); render(); toast('हजेरी जतन झाली');
+  };
+  window.toggleLaborPaid = async function(id) {
+    const l = state.data.labor_logs.find(x => x.id === id); if (!l) return;
+    l.paid = !l.paid; await dbPut('labor_logs', l); await refreshState(); render();
+  };
+  window.deleteLabor = async function(id) {
+    if (!confirm('ही हजेरी नोंद हटवायची का?')) return;
+    await dbDelete('labor_logs', id); await refreshState(); render();
+  };
+
+  /* ---------------- 6. HARVEST & MARKET ---------------- */
+  function renderHarvest() {
+    return `
+      <div class="section-head"><h2>🧺 काढणी आणि मार्केट विक्री</h2></div>
+      <div class="tabs">
+        <button class="tab-btn ${state.harvestTab==='sales'?'active':''}" onclick="state.harvestTab='sales';render()">विक्री नोंदी (${state.data.harvest_sales.length})</button>
+        <button class="tab-btn ${state.harvestTab==='dues'?'active':''}" onclick="state.harvestTab='dues';render()">येणे बाकी (अडत्यानिहाय)</button>
+      </div>
+      ${state.harvestTab === 'sales' ? renderSalesSub() : renderDuesSub()}
+    `;
+  }
+
+  function renderSalesSub() {
+    const list = state.data.harvest_sales.slice().sort((a, b) => b.date.localeCompare(a.date));
+    return `
+      <div class="btn-group mb-1"><button class="btn btn-primary" onclick="openHarvestModal()">+ नवीन तोडा / विक्री नोंद</button></div>
+      <div class="card table-wrap">
+        ${!list.length ? `<div class="empty-state">अजून एकही मार्केट विक्री नोंदवलेली नाही.</div>` : `
+        <table>
+          <thead><tr><th>तारीख / तोडा</th><th>हंगाम</th><th>प्रमाण / वजन</th><th>मार्केट / अडत्या</th><th>निव्वळ रक्कम</th><th>जमा / बाकी</th><th>क्रिया</th></tr></thead>
+          <tbody>
+            ${list.map(h => {
+              const due = Math.max(0, num(h.netAmount) - num(h.receivedAmount));
+              return `<tr>
+                <td style="white-space:nowrap;">${fmtDate(h.date)}<div class="small">तोडा: ${esc(h.todaNo)} (${esc(h.grade)})</div></td>
+                <td>${esc(cycleLabel(h.cycleId))}</td>
+                <td>${fmtDec(h.qty)} ${esc(h.unit)}<div class="small">${fmtDec(h.weightKg)} किग्रॅ</div></td>
+                <td>${esc(h.market)}<div class="small">${esc(h.traderName)} ${h.vehicleNo?`| ${esc(h.vehicleNo)}`:''}</div></td>
+                <td><strong>${fmtINR(h.netAmount)}</strong><div class="small">एकूण: ${fmtINR(h.grossAmount)}</div></td>
+                <td>जमा: ${fmtINR(h.receivedAmount)}<div class="${due>0?'text-red':'text-green'}">बाकी: ${fmtINR(due)}</div></td>
+                <td style="white-space:nowrap;">
+                  ${h.photoId?`<button class="btn btn-sm btn-outline" onclick="openLightbox('${h.photoId}')">📷</button>`:''}
+                  <button class="btn btn-sm btn-wa" onclick="sendDispatchWA('${h.id}')">WA</button>
+                  <button class="btn btn-sm btn-outline" onclick="openHarvestModal('${h.id}')">संपादन</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteHarvest('${h.id}')">×</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`}
+      </div>
+    `;
+  }
+
+  function renderDuesSub() {
+    const map = {};
+    state.data.harvest_sales.forEach(h => {
+      const due = Math.max(0, num(h.netAmount) - num(h.receivedAmount));
+      if (due <= 0) return;
+      const k = h.traderName || 'इतर अडत्या';
+      if (!map[k]) map[k] = { trader: k, phone: h.traderPhone || '', totalDue: 0, entries: [] };
+      map[k].totalDue += due;
+      if (!map[k].phone && h.traderPhone) map[k].phone = h.traderPhone;
+      map[k].entries.push(h);
+    });
+    const groups = Object.values(map);
+    if (!groups.length) return `<div class="empty-state">कोणत्याही अडत्याकडे पेमेंट बाकी नाही! सर्व रक्कम जमा आहे.</div>`;
+    return groups.map(g => `
+      <div class="card mb-1">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div>
+            <strong style="font-size:1.05rem;">${esc(g.trader)}</strong>
+            <div class="small">फोन: ${esc(g.phone || '-')}</div>
+          </div>
+          <div class="text-red" style="font-size:1.15rem;">एकूण बाकी: ${fmtINR(g.totalDue)}</div>
+        </div>
+        <div class="table-wrap mt-1">
+          <table>
+            <thead><tr><th>तारीख</th><th>पीक</th><th>निव्वळ</th><th>बाकी</th><th>क्रिया</th></tr></thead>
+            <tbody>
+              ${g.entries.map(h => {
+                const due = Math.max(0, num(h.netAmount) - num(h.receivedAmount));
+                return `<tr>
+                  <td>${fmtDate(h.date)}</td>
+                  <td>${esc(cycleLabel(h.cycleId))}</td>
+                  <td>${fmtINR(h.netAmount)}</td>
+                  <td class="text-red">${fmtINR(due)}</td>
+                  <td><button class="btn btn-sm btn-primary" onclick="markSalePaid('${h.id}')">पेमेंट जमा</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="btn-group mt-1">
+          <button class="btn btn-sm btn-wa" onclick="sendTraderDueWA('${g.entries[0].id}')">WhatsApp पेमेंट स्मरणपत्र</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.openHarvestModal = function(id = '') {
+    if (!state.data.crop_cycles.length) return toast('आधी पीक हंगाम सुरू करा');
+    const h = id ? state.data.harvest_sales.find(x => x.id === id) : {
+      cycleId: state.data.crop_cycles[0].id, date: todayIso(), todaNo: '1', grade: '१ नंबर',
+      qty: '', unit: 'कॅरेट', weightKg: '', market: '', vehicleNo: '', traderName: '',
+      traderPhone: state.data.settings.traderPhone || '', rate: '',
+      transport: 0, hamali: 0, tolai: 0, adat: 0, otherDed: 0, receivedAmount: 0, settlementDate: '', photoId: ''
+    };
+    const phi = getActivePhiAlerts(h.cycleId);
+    const phiWarn = phi.length
+      ? `<div class="alert-box alert-red">⚠️ <strong>PHI चेतावणी:</strong> या पिकावर ${fmtDate(phi[0].act.actualDate)} ला फवारणी झाली आहे (${esc(phi[0].act.productName)}). सुरक्षित काढणी तारीख: <strong>${fmtDate(phi[0].safeDate)}</strong>!</div>`
+      : '';
+    openModal(id ? 'विक्री नोंद संपादन' : 'नवीन काढणी / मार्केट विक्री', `
+      ${phiWarn}
+      <div class="form-row">
+        <div><label>पीक हंगाम</label><select id="fhCycle">${state.data.crop_cycles.map(c=>`<option value="${c.id}" ${h.cycleId===c.id?'selected':''}>${esc(cycleLabel(c.id))}</option>`).join('')}</select></div>
+        <div><label>काढणी तारीख</label><input type="date" id="fhDate" value="${esc(h.date)}" /></div>
+      </div>
+      <div class="form-row">
+        <div><label>तोडा क्र.</label><input id="fhToda" value="${esc(h.todaNo)}" /></div>
+        <div><label>ग्रेड</label><select id="fhGrade"><option ${h.grade==='१ नंबर'?'selected':''}>१ नंबर</option><option ${h.grade==='२ नंबर'?'selected':''}>२ नंबर</option><option ${h.grade==='मिक्स'?'selected':''}>मिक्स</option></select></div>
+      </div>
+      <div class="form-row">
+        <div><label>प्रमाण (संख्या) *</label><input type="number" step="0.1" id="fhQty" value="${esc(h.qty)}" oninput="calcHarvestPreview()" /></div>
+        <div><label>एकक</label><select id="fhUnit"><option ${h.unit==='कॅरेट'?'selected':''}>कॅरेट</option><option ${h.unit==='किलो'?'selected':''}>किलो</option><option ${h.unit==='गोणी'?'selected':''}>गोणी</option><option ${h.unit==='नग'?'selected':''}>नग</option></select></div>
+        <div><label>एकूण वजन (किलो) *</label><input type="number" step="0.5" id="fhKg" value="${esc(h.weightKg)}" placeholder="प्रति किलो खर्चासाठी" /></div>
+      </div>
+      <div class="form-row">
+        <div><label>दर प्रति एकक (₹) *</label><input type="number" step="0.1" id="fhRate" value="${esc(h.rate)}" oninput="calcHarvestPreview()" /></div>
+        <div><label>मार्केटचे नाव</label><input id="fhMarket" value="${esc(h.market)}" /></div>
+        <div><label>गाडी क्रमांक</label><input id="fhVeh" value="${esc(h.vehicleNo)}" placeholder="MH-25-..." /></div>
+      </div>
+      <div class="form-row">
+        <div><label>व्यापारी / अडत्या नाव</label><input id="fhTrader" value="${esc(h.traderName)}" /></div>
+        <div><label>अडत्या मोबाईल</label><input type="tel" id="fhPhone" value="${esc(h.traderPhone)}" /></div>
+      </div>
+      <div class="form-row">
+        <div><label>वाहतूक खर्च (₹)</label><input type="number" id="fhTrans" value="${esc(h.transport)}" oninput="calcHarvestPreview()" /></div>
+        <div><label>हमाली (₹)</label><input type="number" id="fhHam" value="${esc(h.hamali)}" oninput="calcHarvestPreview()" /></div>
+        <div><label>तोलाई (₹)</label><input type="number" id="fhTol" value="${esc(h.tolai)}" oninput="calcHarvestPreview()" /></div>
+        <div><label>आडत/कमिशन (₹)</label><input type="number" id="fhAdat" value="${esc(h.adat)}" oninput="calcHarvestPreview()" /></div>
+        <div><label>इतर कपात (₹)</label><input type="number" id="fhOth" value="${esc(h.otherDed)}" oninput="calcHarvestPreview()" /></div>
+      </div>
+      <div class="alert-box alert-green mt-1" id="fhPreview"></div>
+      <div class="form-row">
+        <div><label>जमा रक्कम (₹)</label><input type="number" id="fhRec" value="${esc(h.receivedAmount)}" oninput="calcHarvestPreview()" /></div>
+        <div><label>वजन पावती फोटो (ऐच्छिक)</label><input type="file" id="fhPhoto" accept="image/*" /></div>
+      </div>
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveHarvest('${id}')">जतन करा</button></div>
+    `);
+    calcHarvestPreview();
+  };
+  window.calcHarvestPreview = function() {
+    const qty = num(document.getElementById('fhQty').value);
+    const rate = num(document.getElementById('fhRate').value);
+    const gross = qty * rate;
+    const ded = num(document.getElementById('fhTrans').value) + num(document.getElementById('fhHam').value)
+      + num(document.getElementById('fhTol').value) + num(document.getElementById('fhAdat').value)
+      + num(document.getElementById('fhOth').value);
+    const net = gross - ded;
+    const rec = num(document.getElementById('fhRec').value);
+    const due = Math.max(0, net - rec);
+    document.getElementById('fhPreview').innerHTML = `<span>एकूण विक्री: <strong>${fmtINR(gross)}</strong> | कपात: ${fmtINR(ded)} | निव्वळ: <strong>${fmtINR(net)}</strong> | बाकी: <strong class="text-red">${fmtINR(due)}</strong></span>`;
+  };
+  window.saveHarvest = async function(id) {
+    const qty = num(document.getElementById('fhQty').value);
+    const rate = num(document.getElementById('fhRate').value);
+    if (qty <= 0 || rate <= 0) return toast('प्रमाण व दर योग्य टाका');
+    const prev = id ? state.data.harvest_sales.find(x => x.id === id) : {};
+    let photoId = prev.photoId || '';
+    const pIn = document.getElementById('fhPhoto');
+    if (pIn && pIn.files && pIn.files[0]) photoId = await savePhotoFromInput(pIn, 'वजन पावती', document.getElementById('fhTrader').value.trim() || 'मार्केट पावती');
+    const grossAmount = qty * rate;
+    const transport = num(document.getElementById('fhTrans').value);
+    const hamali = num(document.getElementById('fhHam').value);
+    const tolai = num(document.getElementById('fhTol').value);
+    const adat = num(document.getElementById('fhAdat').value);
+    const otherDed = num(document.getElementById('fhOth').value);
+    const netAmount = grossAmount - (transport + hamali + tolai + adat + otherDed);
+    const receivedAmount = num(document.getElementById('fhRec').value);
+    const obj = {
+      id: id || uid(),
+      cycleId: document.getElementById('fhCycle').value,
+      date: document.getElementById('fhDate').value || todayIso(),
+      todaNo: document.getElementById('fhToda').value.trim(),
+      grade: document.getElementById('fhGrade').value,
+      qty, unit: document.getElementById('fhUnit').value,
+      weightKg: num(document.getElementById('fhKg').value),
+      market: document.getElementById('fhMarket').value.trim(),
+      vehicleNo: document.getElementById('fhVeh').value.trim(),
+      traderName: document.getElementById('fhTrader').value.trim(),
+      traderPhone: document.getElementById('fhPhone').value.trim(),
+      rate, grossAmount, transport, hamali, tolai, adat, otherDed,
+      netAmount, receivedAmount, pendingAmount: Math.max(0, netAmount - receivedAmount),
+      settlementDate: receivedAmount >= netAmount ? todayIso() : (prev.settlementDate || ''),
+      photoId
+    };
+    await dbPut('harvest_sales', obj); await refreshState(); closeModal(); render(); toast('विक्री नोंद जतन झाली');
+  };
+  window.markSalePaid = async function(id) {
+    const h = state.data.harvest_sales.find(x => x.id === id); if (!h) return;
+    const due = Math.max(0, num(h.netAmount) - num(h.receivedAmount));
+    const amt = prompt(`किती रक्कम जमा झाली? (एकूण बाकी: ${due})`, String(due));
+    if (amt === null) return;
+    h.receivedAmount = num(h.receivedAmount) + num(amt);
+    h.pendingAmount = Math.max(0, num(h.netAmount) - h.receivedAmount);
+    if (h.pendingAmount === 0) h.settlementDate = todayIso();
+    await dbPut('harvest_sales', h); await refreshState(); render(); toast('पेमेंट जमा नोंदवले');
+  };
+  window.deleteHarvest = async function(id) {
+    if (!confirm('ही विक्री नोंद हटवायची का?')) return;
+    await dbDelete('harvest_sales', id); await refreshState(); render();
+  };
+  window.sendDispatchWA = function(id) {
+    const h = state.data.harvest_sales.find(x => x.id === id); if (!h) return;
+    const msg = `🚚 *माल डिस्पॅच माहिती*\nदिनांक: ${fmtDate(h.date)}\nपीक: ${cycleLabel(h.cycleId)} (${h.grade})\nप्रमाण: ${fmtDec(h.qty)} ${h.unit} (${fmtDec(h.weightKg)} किग्रॅ)\nगाडी क्र.: ${h.vehicleNo || '-'}\nमार्केट: ${h.market || '-'}`;
+    openWA(h.traderPhone || state.data.settings.traderPhone, msg);
+  };
+  window.sendTraderDueWA = function(sampleSaleId) {
+    const ref = state.data.harvest_sales.find(x => x.id === sampleSaleId);
+    if (!ref) return;
+    const trader = ref.traderName || 'व्यापारी';
+    const matching = state.data.harvest_sales.filter(h => (h.traderName || 'इतर अडत्या') === (ref.traderName || 'इतर अडत्या'));
+    const totalDue = matching.reduce((s, h) => s + Math.max(0, num(h.netAmount) - num(h.receivedAmount)), 0);
+    const msg = `🙏 नमस्कार ${trader},\nआमच्याकडील शेती मालाच्या विक्रीची *${fmtINR(totalDue)}* रक्कम येणे बाकी आहे. कृपया सोयीने जमा करावी ही विनंती.`;
+    openWA(ref.traderPhone || state.data.settings.traderPhone, msg);
+  };
+
+  /* ---------------- 7. INVENTORY ---------------- */
+  function renderInventory() {
+    let list = state.data.inventory.slice();
+    if (state.filters.invLowOnly) list = list.filter(i => num(i.stock) <= num(i.minStock));
+    return `
+      <div class="section-head">
+        <h2>📦 गोदाम व साठा नियंत्रण</h2>
+        <div class="btn-group">
+          <button class="btn btn-sm btn-wa" onclick="sendKrushiOrderWA()">कृषी केंद्र ऑर्डर WA</button>
+          <button class="btn btn-sm btn-primary" onclick="openInvModal()">+ नवीन वस्तू</button>
+        </div>
+      </div>
+      <div class="card mb-1">
+        <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" ${state.filters.invLowOnly?'checked':''} onchange="state.filters.invLowOnly=this.checked;render()" /> फक्त कमी साठा असलेल्या वस्तू दाखवा</label>
+      </div>
+      <div class="card table-wrap">
+        ${!list.length ? `<div class="empty-state">साठा नोंदी नाहीत.</div>` : `
+        <table>
+          <thead><tr><th>वस्तू / प्रकार</th><th>शिल्लक साठा</th><th>किमान मर्यादा</th><th>दर / दुकानदार</th><th>क्रिया</th></tr></thead>
+          <tbody>
+            ${list.map(i => {
+              const low = num(i.stock) <= num(i.minStock);
+              return `<tr>
+                <td><strong>${esc(i.name)}</strong><div class="small">${esc(i.category)}</div></td>
+                <td class="${low?'text-red':'text-green'}"><strong>${fmtDec(i.stock)} ${esc(i.unit)}</strong>${low?'<div class="small text-red">कमी साठा!</div>':''}</td>
+                <td>${fmtDec(i.minStock)} ${esc(i.unit)}</td>
+                <td>${fmtINR(i.unitRate)}<div class="small">${esc(i.supplier || '-')}</div></td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-sm btn-primary" onclick="openStockInModal('${i.id}')">+ खरेदी</button>
+                  <button class="btn btn-sm btn-outline" onclick="openInvHistory('${i.id}')">इतिहास</button>
+                  <button class="btn btn-sm btn-outline" onclick="openInvModal('${i.id}')">संपादन</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteInv('${i.id}')">×</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`}
+      </div>
+    `;
+  }
+
+  window.openInvModal = function(id = '') {
+    const i = id ? getInvItem(id) : { name: '', category: 'कीडनाशक', unit: 'मिली', stock: 0, minStock: 100, unitRate: 0, supplier: '' };
+    openModal(id ? 'वस्तू संपादन' : 'नवीन गोदाम वस्तू', `
+      <label>वस्तूचे नाव *</label><input id="fiName" value="${esc(i.name)}" placeholder="उदा. 19:19:19 किंवा बुरशीनाशक" />
+      <div class="form-row">
+        <div><label>प्रकार</label><select id="fiCat">${INV_CATS.map(x=>`<option ${i.category===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div><label>एकक</label><select id="fiUnit">${INV_UNITS.map(x=>`<option ${i.unit===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div><label>सध्याचा साठा</label><input type="number" step="0.1" id="fiStock" value="${esc(i.stock)}" /></div>
+        <div><label>किमान अलर्ट मर्यादा</label><input type="number" step="0.1" id="fiMin" value="${esc(i.minStock)}" /></div>
+        <div><label>दर प्रति एकक (₹)</label><input type="number" step="0.1" id="fiRate" value="${esc(i.unitRate)}" /></div>
+      </div>
+      <label>दुकानदार / कृषी केंद्र</label><input id="fiSup" value="${esc(i.supplier || '')}" />
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveInv('${id}')">जतन करा</button></div>
+    `);
+  };
+  window.saveInv = async function(id) {
+    const name = document.getElementById('fiName').value.trim();
+    if (!name) return toast('वस्तूचे नाव आवश्यक');
+    const obj = {
+      id: id || uid(), name,
+      category: document.getElementById('fiCat').value,
+      unit: document.getElementById('fiUnit').value,
+      stock: num(document.getElementById('fiStock').value),
+      minStock: num(document.getElementById('fiMin').value),
+      unitRate: num(document.getElementById('fiRate').value),
+      supplier: document.getElementById('fiSup').value.trim()
+    };
+    await dbPut('inventory', obj); await refreshState(); closeModal(); render(); toast('साठा जतन झाला');
+  };
+  window.openStockInModal = function(id) {
+    const i = getInvItem(id); if (!i) return;
+    openModal(`+ खरेदी / आवक: ${i.name}`, `
+      <div class="form-row">
+        <div><label>खरेदी प्रमाण (${esc(i.unit)}) *</label><input type="number" step="0.1" id="siQty" value="" /></div>
+        <div><label>एकूण रक्कम (₹)</label><input type="number" id="siAmt" value="" /></div>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="siLinkExp" checked /> या खरेदीची नोंद थेट खर्चात करा</label>
+      ${state.data.crop_cycles.length ? `<label>खर्चासाठी पीक हंगाम</label><select id="siCycle">${state.data.crop_cycles.map(c=>`<option value="${c.id}">${esc(cycleLabel(c.id))}</option>`).join('')}</select>` : ''}
+      <div class="btn-group mt-2"><button class="btn btn-primary" onclick="saveStockIn('${id}')">साठा जमा करा</button></div>
+    `);
+  };
+  window.saveStockIn = async function(id) {
+    const i = getInvItem(id); if (!i) return;
+    const qty = num(document.getElementById('siQty').value);
+    const amt = num(document.getElementById('siAmt').value);
+    if (qty <= 0) return toast('योग्य प्रमाण टाका');
+    i.stock = num(i.stock) + qty;
+    let linkedExpenseId = '';
+    if (document.getElementById('siLinkExp').checked && amt > 0 && state.data.crop_cycles.length) {
+      linkedExpenseId = uid();
+      await dbPut('expenses', {
+        id: linkedExpenseId, date: todayIso(),
+        cycleId: document.getElementById('siCycle').value,
+        category: i.category === 'खत' || i.category === 'विद्राव्य खत' ? 'खते' : 'कीडनाशके/फवारणी',
+        desc: `साठा खरेदी: ${i.name} (${qty} ${i.unit})`,
+        supplier: i.supplier || '', amount: amt, mode: 'रोख', status: 'दिले', photoId: ''
+      });
+    }
+    await dbPut('inventory', i);
+    await dbPut('inventory_txns', { id: uid(), itemId: id, date: todayIso(), type: 'in', qty, note: `खरेदी आवक (${fmtINR(amt)})`, refTaskId: '', linkedExpenseId });
+    await refreshState(); closeModal(); render(); toast('साठा जमा झाला!');
+  };
+  window.openInvHistory = function(id) {
+    const i = getInvItem(id); if (!i) return;
+    const txns = state.data.inventory_txns.filter(t => t.itemId === id).sort((a, b) => b.date.localeCompare(a.date));
+    openModal(`व्यवहार इतिहास: ${i.name}`, txns.length ? `
+      <div class="table-wrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>प्रमाण</th><th>तपशील</th></tr></thead><tbody>
+        ${txns.map(t => `<tr><td>${fmtDate(t.date)}</td><td>${t.type==='in'?'<span class="pill pill-green">आवक</span>':'<span class="pill pill-orange">वापर</span>'}</td><td>${t.type==='in'?'+':'-'}${fmtDec(t.qty)} ${esc(i.unit)}</td><td>${esc(t.note)}</td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="empty-state">अजून एकही व्यवहार नोंदवलेला नाही.</div>`);
+  };
+  window.deleteInv = async function(id) {
+    if (!confirm('ही वस्तू हटवायची का?')) return;
+    await dbDelete('inventory', id); await refreshState(); render();
+  };
+
+  function buildKrushiOrderText() {
+    const low = state.data.inventory.filter(i => num(i.stock) <= num(i.minStock));
+    const t = todayIso();
+    const soon = state.data.activities.filter(a => a.status !== 'done' && a.plannedDate >= t && a.plannedDate <= addDays(t, 3) && a.productName);
+    let msg = `🛒 *कृषी केंद्र ऑर्डर यादी (${fmtDate(t)})*\n`;
+    if (low.length) {
+      msg += `\n*कमी साठा वस्तू:*\n`;
+      low.forEach((i, idx) => { msg += `${idx + 1}. ${i.name} (शिल्लक: ${fmtDec(i.stock)} ${i.unit})\n`; });
+    }
+    if (soon.length) {
+      msg += `\n*पुढील ३ दिवसांच्या कामासाठी लागणारे साहित्य:*\n`;
+      soon.forEach((a, idx) => { msg += `${idx + 1}. ${a.productName} — ${a.title}\n`; });
+    }
+    if (!low.length && !soon.length) msg += `\nसध्या सर्व साठा पुरेसा आहे.`;
+    return msg;
+  }
+  window.sendKrushiOrderWA = function() {
+    openWA(state.data.settings.dealerPhone, buildKrushiOrderText());
+  };
+
+  /* ---------------- 8. PHOTOS, REPORTS, WHATSAPP & SETTINGS ---------------- */
+  function renderReports() {
+    return `
+      <div class="section-head"><h2>📄 अहवाल, फोटो, WhatsApp व सेटिंग्ज</h2></div>
+      <div class="tabs">
+        <button class="tab-btn ${state.reportsTab==='wa'?'active':''}" onclick="state.reportsTab='wa';render()">WhatsApp सेंटर</button>
+        <button class="tab-btn ${state.reportsTab==='photos'?'active':''}" onclick="state.reportsTab='photos';render()">फोटो डायरी (${state.data.photos.length})</button>
+        <button class="tab-btn ${state.reportsTab==='export'?'active':''}" onclick="state.reportsTab='export';render()">अहवाल / CSV / PDF</button>
+        <button class="tab-btn ${state.reportsTab==='settings'?'active':''}" onclick="state.reportsTab='settings';render()">सेटिंग्ज व बॅकअप</button>
+      </div>
+      ${state.reportsTab === 'wa' ? renderWASub() : (state.reportsTab === 'photos' ? renderPhotosSub() : (state.reportsTab === 'export' ? renderExportSub() : renderSettingsSub()))}
+    `;
+  }
+
+  function renderWASub() {
+    return `
+      <div class="card">
+        <h3 style="margin:0 0 8px;color:var(--primary);">१-क्लिक WhatsApp मेसेज सेंटर</h3>
+        <div class="btn-group mb-1">
+          <button class="btn btn-sm btn-outline-green" onclick="fillWATemplate('mukadam')">मुकादम/मजूर</button>
+          <button class="btn btn-sm btn-outline-green" onclick="fillWATemplate('dealer')">कृषी केंद्र ऑर्डर</button>
+          <button class="btn btn-sm btn-outline-green" onclick="fillWATemplate('dispatch')">व्यापारी डिस्पॅच</button>
+          <button class="btn btn-sm btn-outline-green" onclick="fillWATemplate('payment')">पेमेंट स्मरणपत्र</button>
+        </div>
+        <label>मोबाईल नंबर (१० अंकी)</label>
+        <input type="tel" id="waPhone" value="${esc(state.data.settings.mukadamPhone || '')}" placeholder="उदा. 98XXXXXXXX" />
+        <label>मेसेज मजकूर (हवा तसा बदलता येईल)</label>
+        <textarea id="waText" style="min-height:130px;"></textarea>
+        <div class="btn-group mt-1">
+          <button class="btn btn-wa" onclick="openWA(document.getElementById('waPhone').value, document.getElementById('waText').value)">WhatsApp वर पाठवा</button>
+        </div>
+      </div>
+    `;
+  }
+  window.fillWATemplate = function(kind) {
+    const t = todayIso();
+    const s = state.data.settings;
+    let phone = '', txt = '';
+    if (kind === 'mukadam') {
+      phone = s.mukadamPhone || '';
+      const todayActs = state.data.activities.filter(a => a.status !== 'done' && a.plannedDate <= t);
+      txt = `🌱 *आजच्या कामांची यादी (${fmtDate(t)})*\n`;
+      if (!todayActs.length) txt += `आज कोणतेही बाकी काम नाही.`;
+      else todayActs.forEach((a, i) => { txt += `${i+1}. [${a.type}] ${a.title} (${cycleLabel(a.cycleId)})${a.dosePerPump?` — ${a.dosePerPump}`:''}\n`; });
+    } else if (kind === 'dealer') {
+      phone = s.dealerPhone || '';
+      txt = buildKrushiOrderText();
+    } else if (kind === 'dispatch') {
+      phone = s.traderPhone || '';
+      const last = state.data.harvest_sales.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+      txt = last
+        ? `🚚 *माल डिस्पॅच माहिती*\nदिनांक: ${fmtDate(last.date)}\nपीक: ${cycleLabel(last.cycleId)} (${last.grade})\nप्रमाण: ${fmtDec(last.qty)} ${last.unit} (${fmtDec(last.weightKg)} किग्रॅ)\nगाडी क्र.: ${last.vehicleNo || '-'}\nमार्केट: ${last.market || '-'}`
+        : `🚚 *माल डिस्पॅच माहिती*\nपीक:\nगाडी क्र.:\nकॅरेट/वजन:\nपोहोचण्याची अंदाजे वेळ:`;
+    } else {
+      phone = s.traderPhone || '';
+      const due = getCycleStats(null).pendingDue;
+      txt = `🙏 नमस्कार,\nआमच्या शेती मालाच्या विक्रीची *${fmtINR(due)}* रक्कम येणे बाकी आहे. कृपया सोयीने जमा करावी ही विनंती.`;
+    }
+    document.getElementById('waPhone').value = phone;
+    document.getElementById('waText').value = txt;
+  };
+
+  function renderPhotosSub() {
+    let list = state.data.photos.slice().sort((a, b) => b.date.localeCompare(a.date));
+    if (state.filters.photoTag) list = list.filter(p => p.tag === state.filters.photoTag);
+    return `
+      <div class="card mb-1">
+        <div class="form-row">
+          <div><label style="margin-top:0;">टॅग फिल्टर</label><select onchange="state.filters.photoTag=this.value;render()">
+            <option value="">सर्व फोटो</option>
+            <option ${state.filters.photoTag==='रोग/कीड'?'selected':''}>रोग/कीड</option>
+            <option ${state.filters.photoTag==='पाणी/स्थिती'?'selected':''}>पाणी/स्थिती</option>
+            <option ${state.filters.photoTag==='बिल पावती'?'selected':''}>बिल पावती</option>
+            <option ${state.filters.photoTag==='वजन पावती'?'selected':''}>वजन पावती</option>
+          </select></div>
+        </div>
+      </div>
+      ${!list.length ? `<div class="empty-state">अजून एकही फोटो जतन केलेला नाही. काम पूर्ण करताना, खर्च किंवा विक्री नोंदवताना फोटो जोडा.</div>` : `
+        <div class="photo-grid">
+          ${list.map(p => `<div class="photo-card">
+            <img src="${p.dataUrl}" alt="${esc(p.caption)}" onclick="openLightbox('${p.id}')" />
+            <div class="pinfo">
+              <span class="pill pill-green" style="font-size:0.65rem;">${esc(p.tag)}</span>
+              <div style="margin-top:3px;font-weight:700;">${esc(p.caption)}</div>
+              <div class="small">${fmtDate(p.date)}</div>
+              <button class="btn btn-sm btn-danger mt-1" style="width:100%;" onclick="deletePhoto('${p.id}')">हटवा</button>
+            </div>
+          </div>`).join('')}
+        </div>
+      `}
+    `;
+  }
+  window.deletePhoto = async function(id) {
+    if (!confirm('हा फोटो हटवायचा का?')) return;
+    await dbDelete('photos', id); await refreshState(); render();
+  };
+
+  function renderExportSub() {
+    return `
+      <div class="card">
+        <h3 style="margin:0 0 8px;color:var(--primary);">Excel / CSV डाउनलोड (UTF-8 मराठी)</h3>
+        <div class="btn-group mb-1">
+          <button class="btn btn-sm btn-outline-green" onclick="exportCSV('pnl')">पीक नफा-तोटा (CSV)</button>
+          <button class="btn btn-sm btn-outline-green" onclick="exportCSV('expenses')">खर्च यादी (CSV)</button>
+          <button class="btn btn-sm btn-outline-green" onclick="exportCSV('labor')">मजूर हजेरी (CSV)</button>
+          <button class="btn btn-sm btn-outline-green" onclick="exportCSV('sales')">मार्केट विक्री (CSV)</button>
+          <button class="btn btn-sm btn-outline-green" onclick="exportCSV('tasks')">वेळापत्रक (CSV)</button>
+          <button class="btn btn-sm btn-outline-green" onclick="exportCSV('inventory')">गोदाम साठा (CSV)</button>
+        </div>
+        <hr style="border:none;border-top:1px solid #E5E7EB;margin:12px 0;">
+        <h3 style="margin:0 0 8px;color:var(--primary);">A4 PDF प्रिंट अहवाल</h3>
+        <button class="btn btn-primary" onclick="printFullReport()">🖨️ संपूर्ण मराठी अहवाल PDF सेव्ह / प्रिंट करा</button>
+      </div>
+    `;
+  }
+
+  function downloadBlob(content, type, filename) {
+    const blob = new Blob([content], { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  }
+
+  const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+  window.exportCSV = function(kind) {
+    let rows = [];
+    if (kind === 'pnl') {
+      rows.push(['पीक हंगाम', 'लागवड तारीख', 'एकूण खर्च', 'मजुरी खर्च', 'एकूण वजन (kg)', 'प्रति किलो खर्च', 'निव्वळ उत्पन्न', 'येणे बाकी', 'निव्वळ नफा']);
+      state.data.crop_cycles.forEach(c => {
+        const s = getCycleStats(c.id);
+        rows.push([cycleLabel(c.id), fmtDate(c.plantingDate), s.expSum, s.labSum, s.totalKg, s.costPerKg.toFixed(2), s.netSales, s.pendingDue, s.netProfit]);
+      });
+    } else if (kind === 'expenses') {
+      rows.push(['तारीख', 'हंगाम', 'प्रकार', 'तपशील', 'दुकानदार', 'रक्कम', 'पद्धत', 'स्थिती']);
+      state.data.expenses.forEach(e => rows.push([fmtDate(e.date), cycleLabel(e.cycleId), e.category, e.desc, e.supplier, e.amount, e.mode, e.status]));
+    } else if (kind === 'labor') {
+      rows.push(['तारीख', 'हंगाम', 'काम', 'पुरुष', 'स्त्री', 'एकूण मजुरी', 'उचल', 'निव्वळ देणे', 'स्थिती']);
+      state.data.labor_logs.forEach(l => { const t = laborTotals(l); rows.push([fmtDate(l.date), cycleLabel(l.cycleId), l.workDesc, l.maleCount, l.femaleCount, t.gross, l.advance, t.net, l.paid?'दिले':'बाकी']); });
+    } else if (kind === 'sales') {
+      rows.push(['तारीख', 'हंगाम', 'तोडा', 'ग्रेड', 'प्रमाण', 'एकक', 'वजन kg', 'मार्केट', 'अडत्या', 'एकूण विक्री', 'निव्वळ', 'जमा', 'बाकी']);
+      state.data.harvest_sales.forEach(h => rows.push([fmtDate(h.date), cycleLabel(h.cycleId), h.todaNo, h.grade, h.qty, h.unit, h.weightKg, h.market, h.traderName, h.grossAmount, h.netAmount, h.receivedAmount, Math.max(0, num(h.netAmount)-num(h.receivedAmount))]));
+    } else if (kind === 'tasks') {
+      rows.push(['नियोजित तारीख', 'हंगाम', 'प्रकार', 'काम', 'औषध/साहित्य', 'डोस', 'स्थिती', 'पूर्ण तारीख']);
+      state.data.activities.forEach(a => rows.push([fmtDate(a.plannedDate), cycleLabel(a.cycleId), a.type, a.title, a.productName, a.dosePerPump, a.status==='done'?'पूर्ण':'बाकी', fmtDate(a.actualDate)]));
+    } else {
+      rows.push(['वस्तू', 'प्रकार', 'शिल्लक', 'एकक', 'किमान मर्यादा', 'दर', 'दुकानदार']);
+      state.data.inventory.forEach(i => rows.push([i.name, i.category, i.stock, i.unit, i.minStock, i.unitRate, i.supplier]));
+    }
+    const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+    downloadBlob(csv, 'text/csv;charset=utf-8', `sheti-${kind}-${todayIso()}.csv`);
+    toast('Marathi CSV डाउनलोड झाली');
+  };
+
+  window.printFullReport = function() {
+    const s = getCycleStats(null);
+    const pr = document.getElementById('printReport');
+    pr.innerHTML = `
+      <div style="border-bottom:3px solid #1B5E20;padding-bottom:8px;margin-bottom:12px;">
+        <h1>${esc(state.data.settings.farmName || 'माझी शेती')} — संपूर्ण पीक अहवाल</h1>
+        <div>दिनांक: ${fmtDate(todayIso())} ${state.data.settings.ownerName ? '| मालक: ' + esc(state.data.settings.ownerName) : ''}</div>
+      </div>
+      <h3>१. एकत्रित आर्थिक सारांश</h3>
+      <table><thead><tr><th>एकूण खर्च (मजुरीसह)</th><th>निव्वळ उत्पन्न</th><th>निव्वळ नफा/तोटा</th><th>मार्केट येणे बाकी</th></tr></thead>
+      <tbody><tr><td>${fmtINR(s.totalCost)}</td><td>${fmtINR(s.netSales)}</td><td><strong>${fmtINR(s.netProfit)}</strong></td><td>${fmtINR(s.pendingDue)}</td></tr></tbody></table>
+      <h3>२. पीकनिहाय सारांश</h3>
+      <table><thead><tr><th>हंगाम</th><th>खर्च</th><th>वजन (kg)</th><th>खर्च/kg</th><th>उत्पन्न</th><th>नफा</th></tr></thead><tbody>
+      ${state.data.crop_cycles.map(c => { const cs = getCycleStats(c.id); return `<tr><td>${esc(cycleLabel(c.id))}</td><td>${fmtINR(cs.totalCost)}</td><td>${fmtDec(cs.totalKg)}</td><td>${cs.totalKg>0?fmtINR(cs.costPerKg):'-'}</td><td>${fmtINR(cs.netSales)}</td><td>${fmtINR(cs.netProfit)}</td></tr>`; }).join('')}
+      </tbody></table>
+      <h3>३. मार्केट विक्री नोंदी</h3>
+      <table><thead><tr><th>तारीख</th><th>पीक</th><th>वजन (kg)</th><th>अडत्या</th><th>निव्वळ</th><th>बाकी</th></tr></thead><tbody>
+      ${state.data.harvest_sales.map(h => `<tr><td>${fmtDate(h.date)}</td><td>${esc(cycleLabel(h.cycleId))}</td><td>${fmtDec(h.weightKg)}</td><td>${esc(h.traderName)}</td><td>${fmtINR(h.netAmount)}</td><td>${fmtINR(Math.max(0,num(h.netAmount)-num(h.receivedAmount)))}</td></tr>`).join('')}
+      </tbody></table>
+    `;
+    window.print();
+  };
+
+  function renderSettingsSub() {
+    const s = state.data.settings;
+    return `
+      <div class="card mb-1">
+        <h3 style="margin:0 0 8px;color:var(--primary);">शेत व डीफॉल्ट सेटिंग्ज</h3>
+        <div class="form-row">
+          <div><label>शेताचे नाव</label><input id="setFarm" value="${esc(s.farmName || '')}" /></div>
+          <div><label>मालकाचे नाव</label><input id="setOwner" value="${esc(s.ownerName || '')}" /></div>
+        </div>
+        <div class="form-row">
+          <div><label>मुकादम / मजूर मोबाईल</label><input type="tel" id="setMuk" value="${esc(s.mukadamPhone || '')}" /></div>
+          <div><label>कृषी केंद्र मोबाईल</label><input type="tel" id="setDeal" value="${esc(s.dealerPhone || '')}" /></div>
+          <div><label>प्रमुख अडत्या मोबाईल</label><input type="tel" id="setTrad" value="${esc(s.traderPhone || '')}" /></div>
+        </div>
+        <div class="form-row">
+          <div><label>Admin (मालक) PIN</label><input type="text" id="setAdminPin" value="${esc(s.adminPin || '1234')}" /></div>
+          <div><label>Staff (मुकादम) PIN</label><input type="text" id="setStaffPin" value="${esc(s.staffPin || '0000')}" /></div>
+        </div>
+        <label>क्लाउड सिंक Webhook / Firebase REST URL (ऐच्छिक)</label>
+        <input type="url" id="setWebhook" value="${esc(s.webhookUrl || '')}" placeholder="https://..." />
+        <div class="btn-group mt-2">
+          <button class="btn btn-primary" onclick="saveSettings()">सेटिंग्ज जतन करा</button>
+          <button class="btn btn-outline-green" onclick="triggerCloudSync()">आता सिंक करा</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;color:var(--primary);">डेटा बॅकअप व रिस्टोअर (JSON)</h3>
+        <p class="small">डेटा मोबाईलच्या IndexedDB मध्ये सुरक्षित जतन होतो. दर आठवड्याला JSON बॅकअप डाउनलोड करून Google Drive मध्ये ठेवा.</p>
+        <div class="btn-group mb-1">
+          <button class="btn btn-primary" onclick="downloadBackupJSON()">⬇️ JSON बॅकअप डाउनलोड करा</button>
+        </div>
+        <label>बॅकअप फाईल रिस्टोअर करा</label>
+        <input type="file" id="restoreFile" accept=".json,application/json" />
+        <div class="btn-group mt-1">
+          <button class="btn btn-outline-green" onclick="restoreBackupJSON('merge')">एकत्र करा (Safe Merge)</button>
+          <button class="btn btn-accent" onclick="restoreBackupJSON('replace')">पूर्ण बदला (Replace)</button>
+        </div>
+        <hr style="border:none;border-top:1px solid #E5E7EB;margin:14px 0;">
+        <button class="btn btn-danger btn-sm" onclick="wipeAllData()">सर्व डेटा पुसून नव्याने सुरू करा</button>
+      </div>
+    `;
+  }
+
+  window.saveSettings = async function() {
+    state.data.settings = {
+      id: 'main',
+      farmName: document.getElementById('setFarm').value.trim() || 'माझी शेती',
+      ownerName: document.getElementById('setOwner').value.trim(),
+      mukadamPhone: document.getElementById('setMuk').value.trim(),
+      dealerPhone: document.getElementById('setDeal').value.trim(),
+      traderPhone: document.getElementById('setTrad').value.trim(),
+      adminPin: document.getElementById('setAdminPin').value.trim() || '1234',
+      staffPin: document.getElementById('setStaffPin').value.trim() || '0000',
+      webhookUrl: document.getElementById('setWebhook').value.trim()
+    };
+    await dbPut('settings', state.data.settings);
+    updateTopbar(); toast('सेटिंग्ज जतन झाल्या!');
+  };
+
+  window.triggerCloudSync = async function() {
+    const url = (state.data.settings.webhookUrl || '').trim();
+    if (!url) return toast('सिंकसाठी आधी सेटिंग्जमध्ये Webhook / Firebase URL टाका');
+    try {
+      const payload = { app: 'ShetiMaster', exportedAt: new Date().toISOString(), data: state.data };
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      state.syncStatus = 'synced';
+      localStorage.setItem('sm_sync_status', 'synced');
+      updateTopbar(); toast('क्लाउड सिंक यशस्वी!');
+    } catch (err) {
+      toast('सिंक अयशस्वी — इंटरनेट किंवा URL तपासा');
+    }
+  };
+
+  window.downloadBackupJSON = function() {
+    const payload = { version: DB_VERSION, exportedAt: new Date().toISOString(), data: state.data };
+    downloadBlob(JSON.stringify(payload, null, 2), 'application/json', `sheti-master-backup-${todayIso()}.json`);
+    toast('JSON बॅकअप डाउनलोड झाला');
+  };
+
+  window.restoreBackupJSON = async function(mode) {
+    const inp = document.getElementById('restoreFile');
+    if (!inp || !inp.files || !inp.files[0]) return toast('कृपया आधी JSON फाईल निवडा');
+    try {
+      const text = await inp.files[0].text();
+      const parsed = JSON.parse(text);
+      const dataObj = parsed.data || parsed;
+      if (mode === 'replace' && !confirm('सध्याचा डेटा बदलून बॅकअप लोड करायचा का?')) return;
+      for (const st of STORES) {
+        if (st === 'settings') {
+          if (dataObj.settings) await dbPut('settings', Object.assign({ id: 'main' }, dataObj.settings));
+        } else if (Array.isArray(dataObj[st])) {
+          if (mode === 'replace') await dbClear(st);
+          for (const rec of dataObj[st]) { if (rec && rec.id) await dbPut(st, rec); }
+        }
+      }
+      await refreshState(); render(); toast('बॅकअप यशस्वीरित्या रिस्टोअर झाला!');
+    } catch (err) {
+      toast('अवैध JSON बॅकअप फाईल');
+    }
+  };
+
+  window.wipeAllData = async function() {
+    if (!confirm('खात्री आहे? सर्व प्लॉट, खर्च, विक्री आणि फोटो कायमचे पुसले जातील!')) return;
+    for (const st of STORES) { if (st !== 'settings') await dbClear(st); }
+    await refreshState(); goView('dashboard'); toast('डेटा पुसला गेला');
+  };
+
+  /* ---------------- GLOBAL EXPORTS & INIT ---------------- */
+  window.loadDemoData = loadDemoData;
+  window.render = render;
+  window.state = state;
+
+  async function init() {
+    await openDB();
+    await refreshState();
+    render();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>

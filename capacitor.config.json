@@ -1,0 +1,9 @@
+{
+  "appId": "com.shetimaster.app",
+  "appName": "शेती मास्टर",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
